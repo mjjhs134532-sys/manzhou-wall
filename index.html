@@ -253,6 +253,42 @@ a{color:inherit}
 .md input[type=password]{width:100%;font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px}}
 @media(max-width:600px){.fmts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ftile b{font-size:16px}}
+/* v2 features */
+.mdx{overflow-wrap:anywhere;font-size:15px;margin:0 0 6px}
+.mdx ul{margin:4px 0;padding-left:20px}.mdx li{margin:2px 0}
+.mdx .mdh{display:block;font-size:16px;margin:4px 0 2px}
+.mdx a{color:#2457c5}
+.card audio{width:100%;margin:4px 0 8px;display:block}
+.embed{position:relative;aspect-ratio:16/9;margin:4px 0 8px;border-radius:8px;overflow:hidden;background:#000}
+.embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.linkimg{width:100%;border-radius:8px;margin:4px 0 8px;display:block}
+.fmt{display:flex;gap:4px;margin:0 0 6px}.fmt button{min-width:40px;height:34px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;font-size:14px}
+.links{max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 10px;margin-top:6px}
+.cvlines{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.cvlines line{stroke:color-mix(in srgb,var(--wt) 85%,transparent);stroke-width:3}
+.maplines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.maplines line{stroke:#1d1b26;stroke-width:2.5;stroke-dasharray:6 5;vector-effect:non-scaling-stroke}
+.rec{display:grid;justify-items:center;gap:10px}
+.rec video{width:100%;max-height:52vh;background:#000;border-radius:12px}
+.rect{font-size:28px;font-variant-numeric:tabular-nums;font-weight:700}
+.recdot{width:14px;height:14px;border-radius:50%;background:var(--acc);display:inline-block;margin-right:8px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.recdot{animation:none}}
+.lockbox{max-width:380px;margin:40px auto;background:rgba(255,255,255,.95);color:#1d1b26;border-radius:16px;padding:22px;text-align:center}
+.lockbox input{width:100%;font-size:16px;border:1px solid #ccc;border-radius:10px;padding:10px 12px;margin:10px 0}
+.subbar{background:rgba(255,255,255,.92);color:#1d1b26;border-radius:12px;padding:12px 16px;margin:0 0 16px;font-size:15px}
+.shs{border-top:1px solid var(--line);margin-top:16px;padding-top:6px}
+.shs h3{font-size:15px;margin:8px 0 6px}
+.secrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}.secrow b{flex:1;min-width:8em}
+.gb td,.gb th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.gb td.n{text-align:right;font-variant-numeric:tabular-nums}
+.gb{width:100%;border-collapse:collapse;margin:8px 0}
+.gb details{margin:0}.gb summary{cursor:pointer}
+.mapsearch{display:flex;gap:6px;flex:1 1 260px}.mapsearch input{flex:1;height:36px;border-radius:8px;border:0;padding:0 10px;font-size:15px;background:rgba(255,255,255,.92);color:#1d1b26}
+.georow{display:block;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin:6px 0;cursor:pointer}
+.osm{font-size:12px;opacity:.8;margin-top:6px}
+@media print{.bar,#tools,.fab,.note,.mapbar,.addc,.newcol,.addgrp,.tlgap,.mv,.toast,.ov,.ss{display:none!important}
+  .wall{background:#fff!important;color:#000;padding:0}.card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+  .cvwrap,.mapw{height:auto;max-height:none;overflow:visible}.L-columns .posts{flex-wrap:wrap;overflow:visible}}
 </style>
 </head>
 <body>
@@ -268,7 +304,7 @@ a{color:inherit}
 <main id="board" class="view wall" hidden>
   <div class="bhead">
     <div class="tt"><h1 id="btitle"></h1><p id="bdesc"></p></div>
-    <div class="tools">
+    <div class="tools" id="tools">
       <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="搜尋貼文" aria-label="搜尋貼文"></label>
       <button class="btn" data-act="slides"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M10 8.5v5l4-2.5z"/></svg><span>投影片</span></button>
       <button class="btn" data-act="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>分享</span></button>
@@ -292,7 +328,7 @@ a{color:inherit}
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const UPRE=/^[a-f0-9]{24}\.(jpg|png|gif|webp|mp4|webm|mov|pdf)$/;
+const UPRE=/^[a-f0-9]{24}\.(jpg|png|gif|webp|mp4|webm|mov|pdf|weba|m4a|mp3|ogg|wav)$/;
 const okUp=u=>typeof u==='string'&&UPRE.test(u);
 const ICON={
  heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.2 0 3.6 1.2 5.2 3 1.6-1.8 3-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>',
@@ -311,6 +347,10 @@ const ICON={
  brush:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L12 14.8 9.2 12z"/><path d="M8 13c-2.5 0-4 1.8-4 4 0 1.5-1 2.5-2 3 4 1 8-.5 8-4.2z"/></svg>',
  img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L5 20"/></svg>',
  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
+ mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+ vid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3z"/></svg>',
+ scr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><circle cx="12" cy="10.5" r="2.5" fill="currentColor"/></svg>',
+ spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"/></svg>',
  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'
 };
 const REACTS={like:'按讚',vote:'投票',star:'星級',grade:'評分',none:'關閉'};
@@ -382,6 +422,9 @@ async function api(method,url,body){
   if(x=m.match(/^POST \/api\/posts\/([\w-]+)\/react$/))return done(await rpc('react',{p_id:x[1],p_kind:body.kind,p_value:String(body.value),p_token:TOKEN}));
   if(x=m.match(/^POST \/api\/posts\/([\w-]+)\/comments$/))return done(await rpc('add_comment',{p_post:x[1],p_text:body.text,p_anon:!!body.anon,p_token:TOKEN,p_nick:body.nick||''}));
   if(x=m.match(/^DELETE \/api\/comments\/([\w-]+)$/))return done(await rpc('delete_comment',{p_id:x[1],p_token:TOKEN}));
+  if(x=m.match(/^POST \/api\/boards\/([\w-]+)\/unlock$/))return rpc('unlock_board',{p_id:x[1],p_pass:body.pass,p_token:TOKEN});
+  if(x=m.match(/^POST \/api\/boards\/([\w-]+)\/password$/))return done(await rpc('set_board_password',{p_id:x[1],p_pass:body.pass||''}));
+  if(m==='GET /api/teachers')return rpc('list_teachers');
   if(m==='PATCH /api/me')return rpc('update_my_name',{p_name:body.name});
   if(m==='GET /api/admin/overview')return rpc('admin_overview');
   if(m==='GET /api/admin/users')return{users:await rpc('admin_users')};
@@ -391,14 +434,14 @@ async function api(method,url,body){
   if(m==='POST /api/admin/cleanup'){const names=await rpc('admin_unused_files');for(let i=0;i<names.length;i+=100){const {error}=await SB.storage.from('uploads').remove(names.slice(i,i+100));if(error)throw new Error(errMsg(error.message))}return{removed:names.length}}
   throw new Error('不支援的操作');
 }
-const EXT={'image/jpeg':'jpg','image/png':'png','image/gif':'gif','image/webp':'webp','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov','application/pdf':'pdf'};
+const EXT={'audio/webm':'weba','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/mpeg':'mp3','audio/ogg':'ogg','audio/wav':'wav','image/jpeg':'jpg','image/png':'png','image/gif':'gif','image/webp':'webp','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov','application/pdf':'pdf'};
 async function upload(file,name){
   const ext=EXT[file.type];if(!ext)throw new Error('只支援照片、MP4/WebM/MOV 影片和 PDF');
   if(file.size>20*1024*1024)throw new Error('檔案超過 20 MB');
   const a=new Uint8Array(12);crypto.getRandomValues(a);const path=[...a].map(x=>x.toString(16).padStart(2,'0')).join('')+'.'+ext;
   const {error}=await SB.storage.from('uploads').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'31536000'});
   if(error)throw new Error(/exceed|too large|size/i.test(error.message)?'檔案超過 20 MB':'上傳失敗：'+errMsg(error.message));
-  return{path,kind:file.type.startsWith('image/')?'image':file.type.startsWith('video/')?'video':'file',name:String(name||file.name||'').slice(0,120)};
+  return{path,kind:file.type.startsWith('image/')?'image':file.type.startsWith('video/')?'video':file.type.startsWith('audio/')?'audio':'file',name:String(name||file.name||'').slice(0,120)};
 }
 /* 即時更新：有人改動時用 Supabase 廣播通知大家重新整理；收不到通知時每 15 秒自動更新 */
 let chan=null,rtOk=false,lastLoad=0;
@@ -415,7 +458,7 @@ let rt=null;function reload(){clearTimeout(rt);rt=setTimeout(()=>{if(S.view==='b
 async function loadHome(){lastLoad=Date.now();try{const j=await api('GET','/api/boards');S.boards=j.boards;S.boardsLoaded=true}catch(e){toast(e.message)}if(S.view==='home')renderHome()}
 async function loadBoard(){
   const id=S.cur;if(!id)return;lastLoad=Date.now();
-  try{const j=await api('GET','/api/boards/'+id);if(S.cur!==id)return;S.board=j.board;S.posts=j.posts;S.comments=j.comments;S.perms=j.perms;S.missing=false}
+  try{const j=await api('GET','/api/boards/'+id);if(S.cur!==id)return;S.board=j.board;S.posts=j.posts;S.comments=j.comments;S.perms=j.perms;S.missing=false;S.locked=!!j.locked}
   catch(e){if(S.cur!==id)return;S.board=null;S.posts=[];S.comments=[];S.perms={};S.missing=true}
   renderHead();if(!S.dragging)renderPosts();else S.pendingRender=true;renderDetail();renderSS();
 }
@@ -448,12 +491,13 @@ function renderMe(){
 
 /* ---------- routing ---------- */
 function route(){
-  const h=location.hash;const m=h.match(/^#b-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/);const f=h.match(/^#f-([a-z]+)$/);
+  const h=location.hash;const m=h.match(/^#([bs])-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:~([A-Za-z0-9]{1,24}))?$/);const f=h.match(/^#f-([a-z]+)$/);
+  S.submit=!!m&&m[1]==='s';S.secOnly=m&&m[3]||null;
   const prevView=S.view,prevCur=S.cur;
   S.view=m?'board':h==='#admin'?'admin':'home';S.fmt=f&&LAYOUTS[f[1]]?f[1]:null;
-  const id=m?m[1]:null;
+  const id=m?m[2]:null;
   if(id!==S.cur){S.cur=id;S.board=null;S.posts=[];S.comments=[];S.perms={};S.q='';S.placing=null;S.zoom=1;$('#q').value='';closeModal();closeSS()}
-  $('#home').hidden=S.view!=='home';$('#board').hidden=S.view!=='board';$('#admin').hidden=S.view!=='admin';
+  $('#home').hidden=S.view!=='home';$('#board').hidden=S.view!=='board';$('#tools').hidden=S.submit;$('#admin').hidden=S.view!=='admin';
   listen();
   if(S.view==='board'){renderHead();renderPosts();loadBoard()}else if(S.view==='admin')renderAdmin();else{renderHome();loadHome()}
   window.scrollTo(0,0);
@@ -502,7 +546,9 @@ function score(p,mode){
   if(mode==='vote')return p.votes.up-p.votes.down;if(mode==='star')return p.stars.avg;if(mode==='grade')return typeof p.grade==='number'?p.grade:-1;return p.likes.n}
 function visiblePosts(){
   const b=S.board;const q=S.q.trim().toLowerCase();const mode=b?.react||'like';
-  const l=S.posts.filter(p=>!q||[p.title,p.body,p.link,p.place,p.when,p.att?.name,p.who].some(t=>String(t||'').toLowerCase().includes(q)));
+  const secIds=(b?.sections||[]).map(s=>s.id);
+  const l=S.posts.filter(p=>!q||[p.title,p.body,p.link,p.place,p.when,p.att?.name,p.who].some(t=>String(t||'').toLowerCase().includes(q)))
+    .filter(p=>!S.submit||p.mine).filter(p=>!S.secOnly||(secIds.includes(p.section)?p.section:secIds[0])===S.secOnly);
   const pend=p=>p.status==='pending'?1:0;
   if(effLayout(b)==='timeline')return l.sort((a,c)=>pend(a)-pend(c)||tkey(a)-tkey(c));
   const dir=b?.sort==='old'?1:-1;
@@ -523,12 +569,25 @@ function pollHTML(p){
   return`<div class="poll">${P.q?`<b style="font-size:14px">${esc(P.q)}</b>`:''}${P.opts.map(o=>{const n=P.counts?.[o.id]||0,pc=tot?Math.round(n*100/tot):0;
     return`<button class="pop${P.me===o.id?' on':''}" data-act="react" data-k="poll" data-v="${esc(o.id)}"${canInteract()&&p.status==='live'?'':' disabled'}><i style="width:${pc}%"></i><span>${esc(o.t)}</span><b>${pc}% · ${n}</b></button>`}).join('')}<small>${tot} 人投票${P.me?' · 再點一次可取消':''}</small></div>`;
 }
+function mdInline(s){return s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\n]+?)\*/g,'$1<i>$2</i>').replace(/~~(.+?)~~/g,'<s>$1</s>')
+  .replace(/(https?:\/\/[^\s<]+)/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`)}
+function md(t){const lines=esc(t).split('\n');let out='',ul=false;
+  for(const ln of lines){const li=ln.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/),hd=ln.match(/^#{1,3}\s+(.*)$/);
+    if(li){if(!ul){out+='<ul>';ul=true}out+='<li>'+mdInline(li[1])+'</li>';continue}
+    if(ul){out+='</ul>';ul=false}
+    out+=hd?'<b class="mdh">'+mdInline(hd[1])+'</b>':mdInline(ln)+'<br>'}
+  if(ul)out+='</ul>';return out.replace(/(<br>)+$/,'')}
+function embedOf(u){if(!u)return'';let m;
+  if(m=u.match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/))return`<div class="embed"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" title="YouTube 影片" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+  if(m=u.match(/^https:\/\/(?:www\.)?vimeo\.com\/(\d{5,12})/))return`<div class="embed"><iframe src="https://player.vimeo.com/video/${m[1]}" title="Vimeo 影片" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
+  if(/^https:\/\/[^\s"'<>]+\.(?:jpe?g|png|gif|webp)(?:\?[^\s"'<>]*)?$/i.test(u))return`<img class="linkimg" src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
+  return''}
 function bodyHTML(p,b){
   const m=mediaOf(p),link=safeLink(p.link);
   const tags=[p.pinned?'<span class="tag pin">置頂</span>':'',p.place&&effLayout(b)!=='map'?`<span class="tag">${esc(p.place)}</span>`:'',
     (b?.react==='grade'&&typeof p.grade==='number')?`<span class="tag gr">得分 ${esc(p.grade)} / ${esc(b.gradeMax||100)}</span>`:''].filter(Boolean).join('');
   return`${m?.k==='image'?`<img src="${esc(m.src)}" alt="" loading="lazy" draggable="false">`:m?.k==='video'?`<video src="${esc(m.src)}" controls preload="metadata" playsinline></video>`:''}
-  <div class="ct">${tags?`<div class="tags">${tags}</div>`:''}${p.title?`<h3>${esc(p.title)}</h3>`:''}${p.body?`<p>${esc(p.body)}</p>`:''}
+  <div class="ct">${tags?`<div class="tags">${tags}</div>`:''}${p.title?`<h3>${esc(p.title)}</h3>`:''}${m?.k==='audio'?`<audio src="${esc(m.src)}" controls preload="metadata"></audio>`:''}${p.body?`<div class="mdx">${md(p.body)}</div>`:''}${embedOf(link)}
   ${m?.k==='file'?`<a class="lnk" href="${esc(m.src)}" target="_blank" rel="noopener">${ICON.file}<span>${esc(m.name)}</span></a>`:''}
   ${link?`<a class="lnk" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${ICON.link}<span>${esc(hostOf(link))}</span></a>`:''}${pollHTML(p)}</div>`;
 }
@@ -554,43 +613,77 @@ function renderPosts(){
   if(S.view!=='board')return;if(S.dragging){S.pendingRender=true;return}
   const host=$('#posts-host');const b=S.board;
   if(!b){host.innerHTML=S.missing?'<p class="blank"><a class="btn" href="#">回到首頁</a></p>':'';note('');return}
+  if(S.locked){note('');host.innerHTML=`<form class="lockbox" id="lockf"><h2 style="margin:0 0 6px">這面牆需要密碼</h2><p style="margin:0;color:#555">請向老師索取密碼。</p><input type="password" id="lock-p" autocomplete="off" aria-label="牆面密碼"><button class="btn pri" style="width:100%">進入</button><p class="err" id="lock-e"></p></form>`;
+    $('#lockf').onsubmit=async e=>{e.preventDefault();try{await api('POST','/api/boards/'+b.id+'/unlock',{pass:$('#lock-p').value});S.locked=false;loadBoard()}catch(err){$('#lock-e').textContent=err.message}};$('#fab').hidden=true;return}
   const l=visiblePosts();const lay=effLayout(b);const np=l.filter(p=>p.status==='pending').length;
-  note(b.frozen?'這面牆已凍結，目前不能新增或修改內容。':np?(isMod()?`有 ${np} 則貼文等待你審核，核准後其他人才看得到。`:`你有 ${np} 則貼文正在等待版主審核。`):(!canPost()?'這面牆只開放登入的帳號發文。':(b.moderate&&!isMod()?'這面牆的新貼文需要版主審核後才會顯示。':'')));
+  const frz=b.frozenNow??b.frozen;
+  note(frz?'這面牆已凍結，目前不能新增或修改內容。':np?(isMod()?`有 ${np} 則貼文等待你審核，核准後其他人才看得到。`:`你有 ${np} 則貼文正在等待版主審核。`):(!canPost()?'這面牆只開放登入的帳號發文。':(b.moderate&&!isMod()?'這面牆的新貼文需要版主審核後才會顯示。':(b.freezeAt&&b.freezeAt>Date.now()?'這面牆將在 '+new Date(b.freezeAt).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 自動凍結。':''))));
+  const sub=S.submit?`<div class="subbar"><b>投稿模式</b>：按右下角的 + 送出你的貼文。這裡只會顯示你自己送出的內容。${b.prompt?'<br>題目：'+esc(b.prompt):''}</div>`:(S.secOnly?`<div class="subbar">只顯示「${esc((b.sections||[]).find(s=>s.id===S.secOnly)?.name||'這一組')}」的貼文。<a href="#b-${esc(b.id)}">看全部</a></div>`:'');
   const blank=!S.posts.length?`<div class="blank"><b>這面牆還是空的</b>${canPost()?(lay==='map'?'點右下角的 +，再點地圖選一個位置。':'點右下角的 + 貼上第一則貼文。'):'等其他人貼上內容吧。'}</div>`:(!l.length?'<div class="blank"><b>沒有符合的貼文</b>換個關鍵字試試。</div>':'');
   const secs=b.sections?.length?b.sections:[{id:'s1',name:'未分類'}];const ids=secs.map(s=>s.id);const inSec=(p,s)=>(ids.includes(p.section)?p.section:ids[0])===s.id;
   if(lay==='columns'){
-    host.innerHTML=`<div class="posts">${secs.map(s=>`<section class="col" data-sec="${esc(s.id)}">${secHead(s,'colh')}
+    host.innerHTML=sub+`<div class="posts">${secs.filter(s=>!S.secOnly||s.id===S.secOnly).map(s=>`<section class="col" data-sec="${esc(s.id)}">${secHead(s,'colh')}
       ${l.filter(p=>inSec(p,s)).map(p=>cardHTML(p)).join('')}${canPost()?`<button class="addc" data-act="newpost">＋ 新增貼文</button>`:''}</section>`).join('')}
       ${isMod()?'<button class="newcol" data-act="addsec">＋ 新增欄位</button>':''}</div>`;
   }else if(lay==='canvas'){
     const old=$('.cvwrap');const sx=old?.scrollLeft||0,sy=old?.scrollTop||0;
-    host.innerHTML=(l.length?'':blank)+`<div class="cvwrap"><div class="posts">${l.map(p=>cardHTML(p)).join('')}</div></div>`;
-    const w=$('.cvwrap');w.scrollLeft=sx;w.scrollTop=sy;
+    host.innerHTML=sub+(l.length?'':blank)+`<div class="cvwrap"><div class="posts">${l.map(p=>cardHTML(p)).join('')}</div></div>`;
+    const w=$('.cvwrap');w.scrollLeft=sx;w.scrollTop=sy;drawCanvasLinks(l);
   }else if(lay==='timeline'){
     const old=$('.tl');const sx=old?.scrollLeft||0;const ca=canPost(),mv=isMod()&&!b.frozen;
     const gap=i=>ca?`<div class="tlgap"><button data-act="tlins" data-i="${i}" aria-label="在這裡插入">${ICON.plus}</button></div>`:'<div class="tlgap"></div>';
     const live=l.filter(p=>p.status==='live');
-    host.innerHTML=(l.length?'':blank)+`<div class="tl posts">${gap(0)}${l.map(p=>{const li=live.indexOf(p);return`<div class="tli"><div class="when">${esc(p.when||'')}</div><div class="dot"></div>${cardHTML(p)}
+    host.innerHTML=sub+(l.length?'':blank)+`<div class="tl posts">${gap(0)}${l.map(p=>{const li=live.indexOf(p);return`<div class="tli"><div class="when">${esc(p.when||'')}</div><div class="dot"></div>${cardHTML(p)}
       ${mv&&li>=0?`<div class="mv"><button class="ib" data-act="tlmove" data-id="${esc(p.id)}" data-d="-1" aria-label="往前移"${li<=0?' disabled':''}>${ICON.left}</button><button class="ib" data-act="tlmove" data-id="${esc(p.id)}" data-d="1" aria-label="往後移"${li>=live.length-1?' disabled':''}>${ICON.right}</button></div>`:''}</div>${li>=0?gap(li+1):''}`}).join('')}</div>`;
     $('.tl').scrollLeft=sx;
   }else if(lay==='map'){
     const old=$('.mapw');const sx=old?.scrollLeft||0,sy=old?.scrollTop||0;
     const pins=l.filter(p=>typeof p.lat==='number'&&typeof p.lng==='number');
-    host.innerHTML=`<div class="mapbar">${canPost()?`<button class="btn sm" data-act="newpost">${ICON.plus}${S.placing?'點地圖選位置…':'新增地點'}</button>`:''}${S.placing?'<button class="btn sm" data-act="cancelplace">取消</button>':''}<span class="sp"></span>
+    host.innerHTML=sub+`<div class="mapbar">${canPost()?`<button class="btn sm" data-act="newpost">${ICON.plus}${S.placing?'點地圖選位置…':'新增地點'}</button>`:''}${S.placing?'<button class="btn sm" data-act="cancelplace">取消</button>':''}<form class="mapsearch" id="geo-f"><input type="search" id="geo-q" placeholder="搜尋地點，例如：滿州鄉" aria-label="搜尋地點"><button class="btn sm">搜尋</button></form>
       <button class="btn sm" data-act="zoom" data-d="-1" aria-label="縮小">－</button><button class="btn sm" data-act="zoom" data-d="1" aria-label="放大">＋</button></div>
-      <div class="mapw"><div class="map${S.placing?' placing':''}" style="width:${S.zoom*100}%">${pins.map(p=>`<button class="mpin" data-act="pin" data-id="${esc(p.id)}" style="left:${(p.lng+180)/360*100}%;top:${(85-p.lat)/145*100}%" aria-label="${esc(p.place||p.title||'地點')}">
+      <div class="mapw"><div class="map${S.placing?' placing':''}" style="width:${S.zoom*100}%">${mapLinks(pins)}${pins.map(p=>`<button class="mpin" data-act="pin" data-id="${esc(p.id)}" style="left:${(p.lng+180)/360*100}%;top:${(85-p.lat)/145*100}%" aria-label="${esc(p.place||p.title||'地點')}">
         <svg viewBox="0 0 30 38"><path d="M15 1C7.3 1 1 7.1 1 14.7 1 25 15 37 15 37s14-12 14-22.3C29 7.1 22.7 1 15 1z" fill="${p.status==='pending'?'#888':colorOf(p.color)}" stroke="#1d1b26" stroke-width="2"/><circle cx="15" cy="14.5" r="5" fill="#e8452c"/></svg>${p.place||p.title?`<span>${esc(p.place||p.title)}</span>`:''}</button>`).join('')}</div></div>
-      <div class="maplist">${blank}<div class="posts" style="columns:var(--cw);column-gap:14px">${l.map(p=>cardHTML(p)).join('')}</div></div>`;
+      <div class="osm">地點搜尋資料 © OpenStreetMap 貢獻者</div><div class="maplist">${blank}<div class="posts" style="columns:var(--cw);column-gap:14px">${l.map(p=>cardHTML(p)).join('')}</div></div>`;
     const w=$('.mapw');w.scrollLeft=sx;w.scrollTop=sy;
+    $('#geo-f').onsubmit=e=>{e.preventDefault();geoSearch($('#geo-q').value.trim())};
   }else if(b.grouped){
-    host.innerHTML=secs.map(s=>`<section class="grp" data-sec="${esc(s.id)}">${secHead(s,'grph')}<div class="posts">${l.filter(p=>inSec(p,s)).map(p=>cardHTML(p)).join('')}</div>
+    host.innerHTML=sub+secs.filter(s=>!S.secOnly||s.id===S.secOnly).map(s=>`<section class="grp" data-sec="${esc(s.id)}">${secHead(s,'grph')}<div class="posts">${l.filter(p=>inSec(p,s)).map(p=>cardHTML(p)).join('')}</div>
       ${canPost()?`<button class="addc addgrp" data-act="newpost">＋ 新增貼文到「${esc(s.name)}」</button>`:''}</section>`).join('')+(isMod()?'<button class="addc" data-act="addsec" style="margin-top:6px">＋ 新增分組</button>':'')+(l.length?'':blank);
-  }else host.innerHTML=blank+`<div class="posts">${l.map(p=>cardHTML(p)).join('')}</div>`;
+  }else host.innerHTML=sub+blank+`<div class="posts">${l.map(p=>cardHTML(p)).join('')}</div>`;
+}
+function drawCanvasLinks(l){
+  const box=$('.L-canvas .posts');if(!box)return;const pairs=[];
+  for(const p of l)for(const t of (Array.isArray(p.links)?p.links:[]))if(l.some(x=>x.id===t))pairs.push([p.id,t]);
+  if(!pairs.length)return;
+  const el=id=>box.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
+  const ln=pairs.map(([a,c])=>{const A=el(a),C=el(c);if(!A||!C)return'';
+    const ax=A.offsetLeft+A.offsetWidth/2,ay=A.offsetTop+A.offsetHeight/2,cx=C.offsetLeft+C.offsetWidth/2,cy=C.offsetTop+C.offsetHeight/2;
+    const dx=cx-ax,dy=cy-ay,len=Math.hypot(dx,dy)||1;
+    const cut=(w,h)=>Math.min(dx?Math.abs((w/2)/dx):1e9,dy?Math.abs((h/2)/dy):1e9);
+    const t1=cut(A.offsetWidth+16,A.offsetHeight+16),t2=cut(C.offsetWidth+24,C.offsetHeight+24);
+    if(t1+t2>=1)return'';
+    return`<line x1="${(ax+dx*t1).toFixed(1)}" y1="${(ay+dy*t1).toFixed(1)}" x2="${(cx-dx*t2).toFixed(1)}" y2="${(cy-dy*t2).toFixed(1)}" marker-end="url(#arr)"/>`}).join('');
+  box.insertAdjacentHTML('afterbegin',`<svg class="cvlines" width="2400" height="1600" aria-hidden="true"><defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs><g style="color:var(--wt)">${ln}</g></svg>`);
+}
+function mapLinks(pins){
+  const pos=p=>[(p.lng+180)/360*1000,(85-p.lat)/145*500];const out=[];
+  for(const p of pins)for(const t of (Array.isArray(p.links)?p.links:[])){const q=pins.find(x=>x.id===t);if(q){const [a,b]=pos(p),[c,d]=pos(q);out.push(`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}"/>`)}}
+  return out.length?`<svg class="maplines" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">${out.join('')}</svg>`:'';
+}
+async function geoSearch(q){
+  if(!q)return;const md=$('#md2');md.innerHTML='<h2>搜尋地點</h2><p class="hint">搜尋中…</p>';$('#ov2').hidden=false;
+  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=zh-TW&q='+encodeURIComponent(q));const list=await r.json();
+    md.innerHTML=`<h2>搜尋「${esc(q)}」</h2>${list.length?list.map((x,i)=>`<button type="button" class="georow" data-i="${i}">${esc(x.display_name)}</button>`).join(''):'<p>找不到這個地點，換個關鍵字試試。</p>'}<p class="osm">資料來源 © OpenStreetMap 貢獻者</p><div class="mact"><span class="sp"></span><button class="btn" id="geo-x">關閉</button></div>`;
+    $('#geo-x').onclick=()=>{$('#ov2').hidden=true;md.innerHTML=''};
+    md.querySelectorAll('.georow').forEach(bn=>bn.onclick=()=>{const x=list[+bn.dataset.i];$('#ov2').hidden=true;md.innerHTML='';
+      const lat=Math.max(-60,Math.min(85,+x.lat)),lng=Math.max(-180,Math.min(180,+x.lon));
+      if(canPost())postForm(null,{lat,lng,place:String(x.name||x.display_name||'').slice(0,80)});else toast('這面牆目前不能新增貼文')});
+  }catch(e){md.innerHTML='<h2>搜尋地點</h2><p>搜尋失敗，請稍後再試，或直接點地圖選位置。</p><div class="mact"><span class="sp"></span><button class="btn" id="geo-x">關閉</button></div>';$('#geo-x').onclick=()=>{$('#ov2').hidden=true;md.innerHTML=''}}
 }
 
 /* ---------- modals ---------- */
 function openModal(html,onClose){$('#md').innerHTML=html;$('#ov').hidden=false;openModal.cb=onClose;setTimeout(()=>$('#md').querySelector('input:not([type=checkbox]):not([type=file]),textarea,button')?.focus(),30)}
-function closeModal(){if(!$('#ov2').hidden){$('#ov2').hidden=true;$('#md2').innerHTML='';return}if($('#ov').hidden)return;$('#ov').hidden=true;$('#md').innerHTML='';S.openPost=null;openModal.cb&&openModal.cb();openModal.cb=null}
+function closeModal(){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(!$('#ov2').hidden){$('#ov2').hidden=true;$('#md2').innerHTML='';return}if($('#ov').hidden)return;$('#ov').hidden=true;$('#md').innerHTML='';S.openPost=null;openModal.cb&&openModal.cb();openModal.cb=null}
 function confirmBox(msg,ok,fn,sub){openModal(`<h2>${esc(msg)}</h2><p style="color:var(--mute);margin:0">${esc(sub||'這個動作無法復原。')}</p><div class="mact"><span class="sp"></span><button class="btn" data-act="close">取消</button><button class="btn pri" id="cok">${esc(ok)}</button></div>`);$('#cok').onclick=()=>{closeModal();fn()}}
 const pick=(sel,v)=>$('#md').querySelectorAll(sel+' [data-v]').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));
 const picked=sel=>$('#md').querySelector(sel+' .sel')?.dataset.v;
@@ -628,11 +721,25 @@ function accountBox(){
     const r2=await SB.auth.updateUser({password:np});if(r2.error){$('#a-e').textContent=errMsg(r2.error.message);return}closeModal();toast('密碼已更新')};
 }
 
+const TEMPLATES={
+ kwl:{name:'KWL 學習單',layout:'columns',sections:['我已經知道','我想知道','我學到了'],prompt:'在對應的欄位寫下你的想法'},
+ procon:{name:'優缺點分析',layout:'columns',sections:['優點','缺點','疑問'],react:'vote',prompt:'把你的看法貼到對應的欄位'},
+ exit:{name:'出口卡',layout:'stream',prompt:'今天學到最重要的一件事是什麼？',anon:true,reqBody:true},
+ qa:{name:'提問牆',layout:'stream',react:'vote',sort:'top',prompt:'寫下你的問題，也可以替別人的問題按讚成',reqTitle:true},
+ book:{name:'閱讀心得牆',layout:'grid',react:'star',prompt:'書名、作者，和一句你最喜歡的話',reqTitle:true},
+ show:{name:'作品展',layout:'grid',react:'star',prompt:'上傳你的作品照片，並簡單介紹',reqAtt:true},
+ brain:{name:'腦力激盪',layout:'canvas',prompt:'想到什麼就貼什麼，再用箭頭連起來'},
+ groups:{name:'分組報告',layout:'wall',grouped:true,sections:['第一組','第二組','第三組','第四組'],prompt:'各組把資料貼到自己的分組'},
+ history:{name:'歷史年表',layout:'timeline',prompt:'寫下事件和年份'},
+ trip:{name:'校外教學地圖',layout:'map',prompt:'搜尋或點地圖，分享你去過的地方'},
+ drop:{name:'作業繳交箱',layout:'grid',dropbox:true,reqAtt:true,prompt:'上傳你的作業，只有老師看得到全部同學的作業'}
+};
 let bgUp;
 function boardForm(b,preLayout){
   bgUp=b?.bgImg||null;const L0=b?.layout||preLayout||'wall';
   const ck=(id,on,label)=>`<label class="chk"><input type="checkbox" id="${id}"${on?' checked':''}>${label}</label>`;
   openModal(`<h2>${b?'牆面設定':'建立新牆面'}</h2>
+  ${b?'':`<label for="f-tpl">從範本開始</label><select id="f-tpl"><option value="">空白牆面</option>${Object.entries(TEMPLATES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select>`}
   <label for="f-t">標題</label><input type="text" id="f-t" maxlength="80" placeholder="例如：期末專題點子" value="${esc(b?.title||'')}">
   <label for="f-d">說明</label><textarea id="f-d" maxlength="400" placeholder="告訴大家這面牆要做什麼">${esc(b?.desc||'')}</textarea>
   <h3 class="sec">版面與外觀</h3>
@@ -648,12 +755,26 @@ function boardForm(b,preLayout){
   <div><label for="f-gm">評分滿分（評分模式）</label><input type="number" id="f-gm" min="1" max="1000" value="${esc(b?.gradeMax||100)}"></div></div>
   <label for="f-p">發文提示</label><input type="text" id="f-p" maxlength="120" placeholder="例如：分享一個你最喜歡的學習方法" value="${esc(b?.prompt||'')}">
   ${ck('f-c',b?.comments!==false,'開放留言')}${ck('f-at',b?.attrib!==false,'在貼文上顯示作者名字')}
+  <div class="lab">必填欄位</div>${ck('f-rt',b?.reqTitle,'標題')}${ck('f-rb',b?.reqBody,'內容')}${ck('f-ra',b?.reqAtt,'附件（照片、影片、錄音或檔案）')}
   <h3 class="sec">誰可以參與</h3>
   ${ck('f-gu',b?.guests!==false,'訪客不用登入也能發文、留言')}${ck('f-li',b?.listed!==false,'在首頁公開列出這面牆（關閉後只有知道網址的人能進來）')}
   ${ck('f-m',b?.moderate,'需要審核：其他人的貼文經你核准後才會顯示')}${ck('f-a',b?.anon!==false,'允許匿名發文和留言')}
+  ${ck('f-db',b?.dropbox,'投稿箱模式：學生只看得到自己的貼文（老師看得到全部）')}
   ${ck('f-fl',b?.filter,'過濾不雅字詞（自動換成＊）')}${ck('f-fz',b?.frozen,'凍結這面牆：所有人都不能新增、修改、互動或留言')}
+  <label for="f-fa">自動凍結時間（選填）</label><input type="datetime-local" id="f-fa" style="width:100%;font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px" value="${b?.freezeAt?esc(new Date(b.freezeAt-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)):''}">
+  <label for="f-pw">牆面密碼（選填）</label><input type="text" id="f-pw" maxlength="64" autocomplete="off" placeholder="${b?.hasPassword?'已設定密碼，輸入新密碼可更換':'留空表示不需要密碼'}">
+  ${b?.hasPassword?ck('f-pwx',false,'移除密碼'):''}
+  ${b?'<div class="lab">共同管理的老師</div><div id="f-ed" class="links"><p class="hint">載入中…</p></div>':''}
   <div class="mact">${b?'<button class="btn dan" id="f-del">刪除</button><button class="btn" id="f-dup">複製一份</button>':''}<span class="sp"></span><button class="btn" data-act="close">取消</button><button class="btn pri" id="f-ok">${b?'儲存':'建立'}</button></div>`);
   pick('#f-l',L0);pick('#f-b',b?.bg||(preLayout?FMT[preLayout].bg:'cork'));pick('#f-r',b?.react||'like');
+  let tplSecs=null;
+  if($('#f-tpl'))$('#f-tpl').onchange=e=>{const t=TEMPLATES[e.target.value];if(!t)return;
+    if(!$('#f-t').value.trim())$('#f-t').value=t.name;$('#f-p').value=t.prompt||'';if(t.desc&&!$('#f-d').value.trim())$('#f-d').value=t.desc;
+    pick('#f-l',t.layout);pick('#f-b',t.bg||FMT[t.layout].bg);pick('#f-r',t.react||'like');if(t.sort)$('#f-s').value=t.sort;
+    for(const [id,k] of [['f-g','grouped'],['f-a','anon'],['f-rt','reqTitle'],['f-rb','reqBody'],['f-ra','reqAtt'],['f-db','dropbox'],['f-m','moderate']])if(k in t)$('#'+id).checked=!!t[k];
+    tplSecs=t.sections?t.sections.map((n,i)=>({id:'s'+(i+1),name:n})):null};
+  if(b&&$('#f-ed'))api('GET','/api/teachers').then(list=>{const el=$('#f-ed');if(!el)return;const ed=b.editors||[];const others=list.filter(t=>t.name!==b.ownerName||ed.includes(t.id));
+    el.innerHTML=others.length?others.map(t=>`<label class="chk"><input type="checkbox" class="f-edc" value="${esc(t.id)}"${ed.includes(t.id)?' checked':''}>${esc(t.name)}</label>`).join(''):'<p class="hint">目前沒有其他老師帳號。</p>'},()=>{const el=$('#f-ed');if(el)el.innerHTML='<p class="hint">只有老師帳號可以設定共同管理。</p>'});
   $('#f-s').value=b?.sort||'new';$('#f-font').value=FONTS[b?.font]?b.font:'sans';$('#f-size').value=SIZES[b?.size]?b.size:'m';
   $('#f-bi').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#f-bis').textContent='上傳中…';
     try{const c=await shrink(f,2400);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));const a=await upload(blob,'wallpaper.jpg');bgUp=a.path;$('#f-bis').textContent='已選擇新的桌布，儲存後套用';$('#f-bir').hidden=false}catch(err){$('#f-bis').textContent=err.message||'上傳失敗'}};
@@ -662,8 +783,15 @@ function boardForm(b,preLayout){
   $('#f-ok').onclick=async()=>{
     const d={title:$('#f-t').value.trim()||'未命名的牆',desc:$('#f-d').value.trim(),layout:picked('#f-l')||'wall',bg:picked('#f-b')||'cork',bgImg:bgUp||null,font:$('#f-font').value,size:$('#f-size').value,
       sort:$('#f-s').value,react:picked('#f-r')||'like',gradeMax:parseInt($('#f-gm').value)||100,prompt:$('#f-p').value.trim(),
-      grouped:$('#f-g').checked,comments:$('#f-c').checked,attrib:$('#f-at').checked,guests:$('#f-gu').checked,listed:$('#f-li').checked,moderate:$('#f-m').checked,anon:$('#f-a').checked,filter:$('#f-fl').checked,frozen:$('#f-fz').checked};
-    try{if(b){await api('PATCH','/api/boards/'+b.id,d);closeModal();reload()}else{const j=await api('POST','/api/boards',d);closeModal();location.hash='b-'+j.id}}catch(e){toast(e.message)}
+      grouped:$('#f-g').checked,comments:$('#f-c').checked,attrib:$('#f-at').checked,guests:$('#f-gu').checked,listed:$('#f-li').checked,moderate:$('#f-m').checked,anon:$('#f-a').checked,filter:$('#f-fl').checked,frozen:$('#f-fz').checked,
+      reqTitle:$('#f-rt').checked,reqBody:$('#f-rb').checked,reqAtt:$('#f-ra').checked,dropbox:$('#f-db').checked,freezeAt:$('#f-fa').value?new Date($('#f-fa').value).getTime():null};
+    if(!b&&tplSecs)d.sections=tplSecs;
+    const edc=[...document.querySelectorAll('.f-edc')];if(b&&edc.length)d.editors=edc.filter(x=>x.checked).map(x=>x.value);
+    const pw=$('#f-pw').value,pwx=$('#f-pwx')?.checked;
+    if(pw&&(pw.length<4)){toast('密碼至少 4 個字');return}
+    try{let id=b?.id;if(b)await api('PATCH','/api/boards/'+b.id,d);else id=(await api('POST','/api/boards',d)).id;
+      if(pw)await api('POST','/api/boards/'+id+'/password',{pass:pw});else if(pwx)await api('POST','/api/boards/'+id+'/password',{pass:''});
+      closeModal();if(b)reload();else location.hash='b-'+id}catch(e){toast(e.message)}
   };
   if(b){
     $('#f-del').onclick=()=>confirmBox('要刪除「'+(b.title||'這面牆')+'」嗎？','刪除',async()=>{try{await api('DELETE','/api/boards/'+b.id);toast('已刪除牆面');location.hash=''}catch(e){toast(e.message)}},'牆上的所有貼文和留言都會一起刪除，無法復原。');
@@ -680,21 +808,24 @@ function postForm(p,preset={}){
   const pollTxt=Array.isArray(p?.poll?.opts)?p.poll.opts.map(o=>o.t).join('\n'):'';
   openModal(`<h2>${p?'編輯貼文':'新增貼文'}</h2>
   ${!isStaff()&&!p?`<label for="p-nick">你的暱稱</label><input type="text" id="p-nick" maxlength="30" placeholder="不填會顯示「訪客」" value="${esc(nick())}">`:''}
-  ${lay==='map'?`<p class="hint">位置：${typeof lat==='number'?`緯度 ${lat.toFixed(2)}、經度 ${lng.toFixed(2)}`:'尚未選擇'}${p?' · <button type="button" class="btn sm" id="p-mv">在地圖上重新選位置</button>':''}</p><label for="p-pl">地點名稱</label><input type="text" id="p-pl" maxlength="80" placeholder="例如：台北101" value="${esc(p?.place||'')}">`:''}
+  ${lay==='map'?`<p class="hint">位置：${typeof lat==='number'?`緯度 ${lat.toFixed(2)}、經度 ${lng.toFixed(2)}`:'尚未選擇'}${p?' · <button type="button" class="btn sm" id="p-mv">在地圖上重新選位置</button>':''}</p><label for="p-pl">地點名稱</label><input type="text" id="p-pl" maxlength="80" placeholder="例如：台北101" value="${esc(p?.place||preset.place||'')}">`:''}
   ${lay==='timeline'?`<label for="p-w">時間標籤</label><input type="text" id="p-w" maxlength="40" placeholder="例如：1949、第 3 週、步驟一" value="${esc(p?.when||'')}">`:''}
-  <label for="p-t">標題</label><input type="text" id="p-t" maxlength="120" value="${esc(p?.title||'')}">
-  <label for="p-b">內容</label><textarea id="p-b" maxlength="4000" placeholder="${esc(b.prompt||'寫點什麼…')}">${esc(p?.body||'')}</textarea>
+  <label for="p-t">標題${b.reqTitle?'（必填）':''}</label><input type="text" id="p-t" maxlength="120" value="${esc(p?.title||'')}">
+  <label for="p-b">內容${b.reqBody?'（必填）':''}</label><div class="fmt"><button type="button" data-fmt="b" title="粗體"><b>B</b></button><button type="button" data-fmt="i" title="斜體"><i>I</i></button><button type="button" data-fmt="s" title="刪除線"><s>S</s></button><button type="button" data-fmt="li" title="清單">• 清單</button><button type="button" data-fmt="h" title="小標題">標題</button></div><textarea id="p-b" maxlength="4000" placeholder="${esc(b.prompt||'寫點什麼…')}">${esc(p?.body||'')}</textarea>
   <label for="p-l">連結</label><input type="url" id="p-l" placeholder="https://" value="${esc(p?.link||'')}">
-  <div class="lab">附件</div><div class="att">
-    <label class="btn sm drop" id="p-drop">${ICON.img}上傳照片／影片／PDF<input type="file" id="p-f" accept="image/*,video/mp4,video/webm,video/quicktime,application/pdf" hidden></label>
+  <div class="lab">附件${b.reqAtt?'（必填）':''}</div><div class="att">
+    <label class="btn sm drop" id="p-drop">${ICON.img}上傳檔案<input type="file" id="p-f" accept="image/*,video/mp4,video/webm,video/quicktime,audio/*,application/pdf" hidden></label>
     <label class="btn sm">${ICON.cam}拍照<input type="file" id="p-cam" accept="image/*" capture="environment" hidden></label>
+    ${navigator.mediaDevices?.getUserMedia?`<button type="button" class="btn sm" data-rec="photo">${ICON.cam}相機</button><button type="button" class="btn sm" data-rec="audio">${ICON.mic}錄音</button><button type="button" class="btn sm" data-rec="video">${ICON.vid}錄影</button>`:''}
+    ${navigator.mediaDevices?.getDisplayMedia?`<button type="button" class="btn sm" data-rec="screen">${ICON.scr}錄螢幕</button>`:''}
     <button type="button" class="btn sm" id="p-draw">${ICON.brush}手繪</button>
     <button type="button" class="btn sm" id="p-poll">${ICON.chart}投票</button></div>
-  <p class="hint">也可以直接把照片拖曳或貼上到這個視窗。影片和 PDF 上限 20 MB。</p><div id="p-pv"></div>
+  <p class="hint">支援照片、影片、錄音、PDF，也可以直接拖曳或貼上照片。檔案上限 20 MB，錄影最長 3 分鐘、錄音最長 10 分鐘。貼 YouTube 連結會直接顯示影片。</p><div id="p-pv"></div>
   <div id="p-pollbox"${pollTxt?'':' hidden'}><label for="p-pq">投票問題（選填）</label><input type="text" id="p-pq" maxlength="120" value="${esc(p?.poll?.q||'')}">
     <label for="p-po">選項（每行一個，2 到 8 個）</label><textarea id="p-po" maxlength="800" style="min-height:90px">${esc(pollTxt)}</textarea></div>
   <div class="lab">顏色</div><div class="sw" id="p-c">${COLORS.map(([k,v])=>`<button type="button" data-v="${k}" style="background:${v}" aria-label="${k}"></button>`).join('')}</div>
   ${(lay==='columns'||(b.grouped&&['wall','grid','stream'].includes(lay)))&&secs.length?`<label for="p-s">${lay==='columns'?'欄位':'分組'}</label><select id="p-s">${secs.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select>`:''}
+  ${(lay==='canvas'||lay==='map')&&S.posts.some(x=>x.id!==p?.id&&x.status==='live')?`<details${p?.links?.length?' open':''}><summary class="lab" style="cursor:pointer">用箭頭連到其他貼文</summary><div class="links">${S.posts.filter(x=>x.id!==p?.id&&x.status==='live').map(x=>`<label class="chk"><input type="checkbox" class="p-lk" value="${esc(x.id)}"${(p?.links||[]).includes(x.id)?' checked':''}>${esc(x.title||x.place||(x.body||'').slice(0,30)||'（沒有標題的貼文）')}</label>`).join('')}</div></details>`:''}
   ${b.anon!==false?`<label class="chk"><input type="checkbox" id="p-a"${p?.anon?' checked':''}>匿名發文（不顯示名字）</label>`:''}
   ${isMod()?`<label class="chk"><input type="checkbox" id="p-pin"${p?.pinned?' checked':''}>置頂這則貼文</label>`:''}
   ${p&&isMod()&&others.length?`<div class="row2" style="align-items:end"><div><label for="p-to">移到其他牆</label><select id="p-to"><option value="">（不移動）</option>${others.map(x=>`<option value="${esc(x.id)}">${esc(x.title||'未命名的牆')}</option>`).join('')}</select></div><p class="hint">移動後，原本的留言會被刪除。</p></div>`:''}
@@ -709,6 +840,10 @@ function postForm(p,preset={}){
   md.ondrop=e=>{e.preventDefault();$('#p-drop')?.classList.remove('over');const f=e.dataTransfer?.files?.[0];f&&takeFile(f)};
   md.onpaste=e=>{const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();takeFile(f)}};
   $('#p-draw').onclick=()=>openDraw();
+  md.querySelectorAll('[data-rec]').forEach(bn=>bn.onclick=()=>openRecorder(bn.dataset.rec));
+  md.querySelectorAll('[data-fmt]').forEach(bn=>bn.onclick=()=>{const ta=$('#p-b'),a=ta.selectionStart,z=ta.selectionEnd,v=ta.value,sel=v.slice(a,z)||'文字',f=bn.dataset.fmt;
+    let ins;if(f==='li')ins=(a&&v[a-1]!=='\n'?'\n':'')+sel.split('\n').map(l=>'- '+l).join('\n');else if(f==='h')ins=(a&&v[a-1]!=='\n'?'\n':'')+'# '+sel;else{const w=f==='b'?'**':f==='i'?'*':'~~';ins=w+sel+w}
+    ta.value=v.slice(0,a)+ins+v.slice(z);ta.focus();ta.selectionStart=ta.selectionEnd=a+ins.length});
   $('#p-poll').onclick=()=>{const bx=$('#p-pollbox');bx.hidden=!bx.hidden;if(!bx.hidden)$('#p-po').focus()};
   if($('#p-mv'))$('#p-mv').onclick=()=>{closeModal();S.placing={move:p.id};renderPosts();toast('點地圖上的新位置')};
   $('#p-ok').onclick=async()=>{
@@ -722,7 +857,9 @@ function postForm(p,preset={}){
     const oldOpts=p?.poll?.opts||[];d.poll=lines.length>=2?{q:$('#p-pq').value.trim(),opts:lines.map((t,i)=>({id:(oldOpts.find(o=>o.t===t)?.id)||('o'+i+Math.random().toString(36).slice(2,6)),t}))}:null;
     if($('#p-pin'))d.pinned=$('#p-pin').checked;
     if($('#p-a'))d.anon=$('#p-a').checked;
+    const lk=[...md.querySelectorAll('.p-lk')];if(lk.length)d.links=lk.filter(x=>x.checked).map(x=>x.value);
     if(!d.title&&!d.body&&!d.link&&!d.att&&!d.poll){toast('請至少輸入一些內容');return}
+    if(b.reqTitle&&!d.title){toast('請填寫標題');return}if(b.reqBody&&!d.body){toast('請填寫內容');return}if(b.reqAtt&&!d.att){toast('請附上照片、影片、錄音或檔案');return}
     const to=$('#p-to')?.value;if(to)d.moveTo=to;
     try{
       if(p){await api('PATCH','/api/posts/'+p.id,d);closeModal();if(to)toast('已移到另一面牆');reload();return}
@@ -738,22 +875,54 @@ function postForm(p,preset={}){
 function showPv(){const el=$('#p-pv');if(!el)return;
   if(patt==='busy'){el.innerHTML='<p class="hint">上傳中…</p>';return}
   const m=patt?mediaOf({att:patt}):null;
-  el.innerHTML=m?`<div class="pv">${m.k==='image'?`<img src="${esc(m.src)}" alt="">`:m.k==='video'?`<video src="${esc(m.src)}" controls preload="metadata"></video>`:`<div class="fileline">${esc(m.name)}</div>`}<button class="btn sm" type="button" id="p-rm">移除</button></div>`:'';
+  el.innerHTML=m?`<div class="pv">${m.k==='image'?`<img src="${esc(m.src)}" alt="">`:m.k==='video'?`<video src="${esc(m.src)}" controls preload="metadata"></video>`:m.k==='audio'?`<div class="fileline"><audio src="${esc(m.src)}" controls style="width:calc(100% - 80px)"></audio></div>`:`<div class="fileline">${esc(m.name)}</div>`}<button class="btn sm" type="button" id="p-rm">移除</button></div>`:'';
   if($('#p-rm'))$('#p-rm').onclick=()=>{patt=null;showPv()}}
 function shrink(file,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();
   im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
     const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c)};
   im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('這種照片格式無法讀取，請改用 JPG 或 PNG'))};im.src=u})}
 async function takeFile(file){
-  const t=file.type||'';const isImg=/^image\//.test(t)&&!/svg/.test(t),isVid=/^video\/(mp4|webm|quicktime)$/.test(t),isPdf=t==='application/pdf';
-  if(!isImg&&!isVid&&!isPdf){toast('只支援照片、MP4/WebM/MOV 影片和 PDF');return}
-  if((isVid||isPdf)&&file.size>20*1024*1024){toast('檔案超過 20 MB');return}
+  const t=(file.type||'').split(';')[0];const isImg=/^image\//.test(t)&&!/svg/.test(t),isVid=/^video\/(mp4|webm|quicktime)$/.test(t),isPdf=t==='application/pdf',isAud=!!EXT[t]&&t.startsWith('audio/');
+  if(!isImg&&!isVid&&!isPdf&&!isAud){toast('只支援照片、影片（MP4/WebM/MOV）、錄音（MP3/M4A/WebM/WAV/OGG）和 PDF');return}
+  if(!isImg&&file.size>20*1024*1024){toast('檔案超過 20 MB');return}
   patt='busy';showPv();
   try{
     if(isImg){const c=await shrink(file,1280);const png=t==='image/png'||t==='image/gif';const blob=await new Promise(r=>c.toBlob(r,png?'image/png':'image/jpeg',.85));const a=await upload(blob,png?'photo.png':'photo.jpg');patt={k:'image',path:a.path}}
     else{const a=await upload(file);patt={k:a.kind,path:a.path,name:a.name||file.name}}
   }catch(e){patt=null;toast(e.message||'上傳失敗，請再試一次')}
   showPv();
+}
+
+/* ---------- recording: camera photo, audio, video, screen ---------- */
+async function openRecorder(mode){
+  const LBL={photo:'相機拍照',audio:'錄音',video:'錄影',screen:'錄螢幕'},MAX={audio:600,video:180,screen:180};
+  let stream;
+  try{stream=mode==='screen'?await navigator.mediaDevices.getDisplayMedia({video:true,audio:true}):await navigator.mediaDevices.getUserMedia(mode==='audio'?{audio:true}:{audio:mode==='video',video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}})}
+  catch(e){toast('無法使用'+(mode==='audio'?'麥克風':mode==='screen'?'螢幕錄製':'相機')+'，請在瀏覽器允許權限後再試');return}
+  const md=$('#md2');let rec=null,chunks=[],size=0,tm=null,sec=0,cancelled=false;
+  const stopTracks=()=>stream.getTracks().forEach(t=>t.stop());
+  const close2=()=>{clearInterval(tm);$('#ov2').hidden=true;md.innerHTML=''};
+  md.innerHTML=`<h2>${LBL[mode]}</h2><div class="rec">${mode==='audio'?'<p class="hint" style="margin:20px 0">按「開始錄音」後對著麥克風說話。</p>':'<video id="r-v" autoplay muted playsinline></video>'}<div class="rect" id="r-t">${mode==='photo'?'':'00:00'}</div></div>
+    <div class="mact"><span class="sp"></span><button class="btn" id="r-x">取消</button>${mode==='photo'?'<button class="btn pri" id="r-snap">拍照</button>':`<button class="btn pri" id="r-go">開始${mode==='audio'?'錄音':'錄製'}</button>`}</div>`;
+  $('#ov2').hidden=false;
+  const v=$('#r-v');if(v)v.srcObject=stream;
+  $('#r-x').onclick=()=>{cancelled=true;try{rec&&rec.state!=='inactive'&&rec.stop()}catch(e){}stopTracks();close2()};
+  if(mode==='photo'){$('#r-snap').onclick=()=>{const c=document.createElement('canvas');c.width=v.videoWidth||1280;c.height=v.videoHeight||720;c.getContext('2d').drawImage(v,0,0,c.width,c.height);stopTracks();close2();
+    c.toBlob(bl=>bl&&takeFile(new File([bl],'camera.jpg',{type:'image/jpeg'})),'image/jpeg',.9)};return}
+  const cands=mode==='audio'?['audio/webm;codecs=opus','audio/mp4','audio/webm']:['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];
+  const mime=cands.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  const finish=()=>{if(rec&&rec.state!=='inactive')rec.stop()};
+  stream.getVideoTracks().forEach(t=>t.onended=finish);
+  $('#r-go').onclick=()=>{
+    if(rec){finish();return}
+    try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:mode==='screen'?900000:700000,audioBitsPerSecond:64000}:{})}catch(e){toast('這個瀏覽器不支援錄製，請改用最新版的 Chrome、Edge 或 Safari');stopTracks();close2();return}
+    rec.ondataavailable=e=>{if(e.data&&e.data.size){chunks.push(e.data);size+=e.data.size;if(size>19*1024*1024){toast('檔案快超過 20 MB，已自動停止');finish()}}};
+    rec.onstop=()=>{stopTracks();close2();if(cancelled||!chunks.length)return;
+      const base=((rec.mimeType||mime).split(';')[0])||(mode==='audio'?'audio/webm':'video/webm');
+      takeFile(new File([new Blob(chunks,{type:base})],(mode==='audio'?'錄音':mode==='screen'?'錄螢幕':'錄影')+'.'+(EXT[base]||'webm'),{type:base}))};
+    rec.start(1000);$('#r-go').textContent='停止並加到貼文';
+    $('#r-t').innerHTML='<span class="recdot"></span>00:00';
+    tm=setInterval(()=>{sec++;$('#r-t').innerHTML='<span class="recdot"></span>'+String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');if(sec>=MAX[mode]){toast('已達最長時間，自動停止');finish()}},1000)};
 }
 
 /* ---------- drawing ---------- */
@@ -783,7 +952,7 @@ function openDraw(){
 /* ---------- detail ---------- */
 function openPost(id){
   const b=S.board;S.openPost=id;
-  openModal(`<div class="det"><div style="display:flex;justify-content:flex-end;margin:-8px -8px 6px"><button class="ib" data-act="close" aria-label="關閉">${ICON.x}</button></div><div id="det-card"></div><div id="det-grade"></div>
+  openModal(`<div class="det"><div style="display:flex;justify-content:flex-end;gap:4px;margin:-8px -8px 6px">${'speechSynthesis' in window?`<button class="btn sm" data-act="tts">${ICON.spk}朗讀</button>`:''}<button class="ib" data-act="close" aria-label="關閉">${ICON.x}</button></div><div id="det-card"></div><div id="det-grade"></div>
   ${b?.comments!==false?`<div class="lab">留言</div><div class="coms" id="det-com"></div>
   ${canPost()?`<form class="cf" id="cf">${isStaff()?'':`<input type="text" id="c-nick" maxlength="30" placeholder="你的暱稱（選填）" value="${esc(nick())}" style="flex:1 1 100%">`}<input type="text" id="cin" maxlength="500" placeholder="寫下留言…" aria-label="留言內容"><button class="btn pri">送出</button>${b?.anon!==false?'<label class="chk"><input type="checkbox" id="c-a">匿名留言</label>':''}</form>`:''}`:''}</div>`);
   renderDetail();
@@ -805,10 +974,10 @@ function renderDetail(){
 
 /* ---------- slideshow ---------- */
 function openSS(){const l=visiblePosts().filter(p=>p.status==='live');if(!l.length){toast('還沒有貼文可以播放');return}S.ss=0;$('#ss').hidden=false;renderSS();try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}}
-function closeSS(){if(S.ss===null)return;S.ss=null;$('#ss').hidden=true;$('#ss').innerHTML='';try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
+function closeSS(){clearInterval(S.ssAuto);S.ssAuto=null;if(S.ss===null)return;S.ss=null;$('#ss').hidden=true;$('#ss').innerHTML='';try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
 function renderSS(){if(S.ss===null)return;const b=S.board;const l=visiblePosts().filter(p=>p.status==='live');if(!l.length){closeSS();return}
   S.ss=Math.max(0,Math.min(l.length-1,S.ss));const p=l[S.ss];
-  $('#ss').innerHTML=`<div class="ssh"><b style="font-size:18px">${esc(b?.title||'')}</b><span class="sp"></span><span>${S.ss+1} / ${l.length}</span><button class="btn sm" data-act="ssclose">結束播放</button></div>
+  $('#ss').innerHTML=`<div class="ssh"><b style="font-size:18px">${esc(b?.title||'')}</b><span class="sp"></span><span>${S.ss+1} / ${l.length}</span><button class="btn sm" data-act="ssauto">${S.ssAuto?'暫停自動播放':'自動播放'}</button><button class="btn sm" data-act="ssclose">結束播放</button></div>
   <div class="ssb" style="font-family:${(FONTS[b?.font]||FONTS.sans).css}">${p.when?`<div style="font-size:24px;font-weight:700;margin-bottom:10px">${esc(p.when)}</div>`:''}${p.place?`<div style="font-size:20px;margin-bottom:10px">${esc(p.place)}</div>`:''}${cardHTML(p,true)}</div>
   <div class="ssf"><button class="btn" data-act="ssgo" data-d="-1"${S.ss?'':' disabled'}>${ICON.left}上一則</button><button class="btn" data-act="ssgo" data-d="1"${S.ss<l.length-1?'':' disabled'}>下一則${ICON.right}</button></div>`;
 }
@@ -828,19 +997,53 @@ function qrShow(src,title,url){
   $('#qz-t').textContent=title;$('#qz-u').textContent=url;$('#ov2').hidden=false;$('#qz-x').onclick=()=>{$('#ov2').hidden=true;md.innerHTML=''};
 }
 function shareBox(){
-  const b=S.board;if(!b)return;const url=location.origin+location.pathname+'#b-'+b.id;
+  const b=S.board;if(!b)return;const base=location.origin+location.pathname;const url=base+'#b-'+b.id,surl=base+'#s-'+b.id;
+  const lay=effLayout(b);const secs=(lay==='columns'||b.grouped)?(b.sections||[]):[];
   const txt=[b.title,b.desc,''].concat(visiblePosts().filter(p=>p.status==='live').map(p=>[(p.when?'['+p.when+'] ':'')+'• '+(p.title||''),p.place,p.body,safeLink(p.link)].filter(Boolean).join('\n'))).join('\n\n');
+  const embed=`<iframe src="${url}" width="100%" height="640" style="border:0;border-radius:12px" title="${(b.title||'協作牆').replace(/"/g,'')}"></iframe>`;
   let cv=null;try{cv=qrCanvas(url,b.title||S.settings.siteName)}catch(e){}
-  openModal(`<h2>分享這面牆</h2><p style="margin:0 0 10px">${b.guests!==false?'掃描 QR Code 或打開網址就能直接看和發文，不用登入。':'掃描 QR Code 或打開網址就能看。這面牆只開放登入的帳號發文。'}</p>
-  ${cv?`<div style="text-align:center"><img id="sh-qr" alt="這面牆的 QR Code" style="width:240px;max-width:100%;border:1px solid var(--line);border-radius:12px"></div>
+  openModal(`<h2>分享這面牆</h2><p style="margin:0 0 10px">${b.guests!==false?'掃描 QR Code 或打開網址就能直接看和發文，不用登入。':'掃描 QR Code 或打開網址就能看。這面牆只開放登入的帳號發文。'}${b.hasPassword?'這面牆有設定密碼，記得把密碼也告訴大家。':''}</p>
+  ${cv?`<div style="text-align:center"><img id="sh-qr" alt="這面牆的 QR Code" style="width:220px;max-width:100%;border:1px solid var(--line);border-radius:12px"></div>
   <div class="mact" style="justify-content:center;margin-top:10px"><button class="btn" id="sh-big">放大顯示（投影用）</button><a class="btn" id="sh-dl">下載 QR Code 圖片</a></div>`:''}
-  <div class="lab">網址</div><div class="cf"><input type="text" id="sh-u" readonly value="${esc(url)}"><button class="btn pri" id="sh-cu">複製網址</button></div>
-  <div class="lab">把牆上的內容複製成文字</div><textarea class="copyta" id="sh-t" readonly>${esc(txt)}</textarea>
-  <div class="mact"><span class="sp"></span><button class="btn" data-act="close">關閉</button><button class="btn" id="sh-c">複製文字</button></div>`);
-  const cp=async(v,el)=>{try{await navigator.clipboard.writeText(v);toast('已複製')}catch(e){el.select();toast('請按 Ctrl/⌘ + C 複製')}};
-  $('#sh-cu').onclick=()=>cp(url,$('#sh-u'));$('#sh-c').onclick=()=>cp(txt,$('#sh-t'));
+  <div class="lab">網址</div><div class="cf"><input type="text" id="sh-u" readonly value="${esc(url)}"><button class="btn pri" data-cp="${esc(url)}">複製網址</button></div>
+  <div class="shs"><h3>投稿連結</h3><p class="hint" style="margin:0 0 6px">打開這個連結的人可以直接投稿，但看不到其他人的貼文。${b.dropbox?'':'（如果要連原本的牆面也看不到別人的貼文，請在設定開啟「投稿箱模式」。）'}</p>
+    <div class="cf"><input type="text" readonly value="${esc(surl)}"><button class="btn" data-cp="${esc(surl)}">複製</button><button class="btn" data-qr="${esc(surl)}" data-qt="${esc((b.title||'')+'（投稿）')}">QR Code</button></div></div>
+  ${secs.length?`<div class="shs"><h3>分組連結</h3><p class="hint" style="margin:0 0 6px">每一組只會看到自己這一組的貼文，發文也會自動放進這一組。</p>${secs.map(s=>{const u=url+'~'+s.id;return`<div class="secrow"><b>${esc(s.name)}</b><button class="btn sm" data-cp="${esc(u)}">複製連結</button><button class="btn sm" data-qr="${esc(u)}" data-qt="${esc((b.title||'')+'－'+s.name)}">QR Code</button></div>`}).join('')}</div>`:''}
+  <div class="shs"><h3>嵌入其他網站</h3><p class="hint" style="margin:0 0 6px">把這段程式碼貼到學校網站或 Google 協作平台的「嵌入」功能。</p><div class="cf"><input type="text" readonly value="${esc(embed)}"><button class="btn" data-cp="${esc(embed)}">複製</button></div></div>
+  <div class="shs"><h3>匯出</h3><div class="mact" style="margin-top:4px"><button class="btn" id="sh-csv">下載 CSV（Excel 可開）</button><button class="btn" id="sh-print">列印／存成 PDF</button>${isMod()?'<button class="btn" id="sh-gb">成績總表</button>':''}<button class="btn" id="sh-c">複製成文字</button></div></div>
+  <div class="mact"><span class="sp"></span><button class="btn pri" data-act="close">關閉</button></div>`);
+  const md=$('#md');
+  const cp=async v=>{try{await navigator.clipboard.writeText(v);toast('已複製')}catch(e){toast('無法自動複製，請手動選取文字複製')}};
+  md.querySelectorAll('[data-cp]').forEach(bn=>bn.onclick=()=>cp(bn.dataset.cp));
+  md.querySelectorAll('[data-qr]').forEach(bn=>bn.onclick=()=>{try{qrShow(qrCanvas(bn.dataset.qr,bn.dataset.qt).toDataURL('image/png'),bn.dataset.qt,bn.dataset.qr)}catch(e){toast('QR Code 產生失敗')}});
+  $('#sh-c').onclick=()=>cp(txt);
+  $('#sh-csv').onclick=()=>downloadCSV(b);
+  $('#sh-print').onclick=()=>{closeModal();setTimeout(()=>window.print(),200)};
+  if($('#sh-gb'))$('#sh-gb').onclick=()=>gradebook(b);
   if(cv){const src=cv.toDataURL('image/png');$('#sh-qr').src=src;$('#sh-big').onclick=()=>qrShow(src,b.title||S.settings.siteName,url);
     const dl=$('#sh-dl');dl.href=src;dl.download=(b.title||'牆面').replace(/[\\/:*?"<>|]/g,'')+'-QRCode.png'}
+}
+const csvCell=v=>{v=v==null?'':String(v);if(/^[=+\-@]/.test(v))v="'"+v;return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function saveFile(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function downloadCSV(b){
+  const secName=id=>(b.sections||[]).find(s=>s.id===id)?.name||'';
+  const head=['時間','作者','標題','內容','連結','附件','分組／欄位','地點','時間標籤','按讚','讚成','反對','星級平均','分數','留言數','狀態'];
+  const rows=visiblePosts().map(p=>[new Date(p.createdAt).toLocaleString('zh-TW'),p.who||'匿名',p.title,p.body,p.link,p.att&&okUp(p.att.path)?fileUrl(p.att.path):'',secName(p.section),p.place,p.when,p.likes?.n,p.votes?.up,p.votes?.down,p.stars?.n?p.stars.avg.toFixed(1):'',typeof p.grade==='number'?p.grade:'',S.comments.filter(c=>c.post===p.id).length,p.status==='pending'?'待審核':'']);
+  saveFile((b.title||'牆面').replace(/[\\/:*?"<>|]/g,'')+'.csv',[head,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+}
+function gradebook(b){
+  const by={};for(const p of S.posts.filter(p=>p.status==='live')){const k=p.who||'匿名';(by[k]||=[]).push(p)}
+  const gm=+(b.gradeMax||100);const names=Object.keys(by).sort((a,c)=>a.localeCompare(c,'zh-Hant'));
+  const avg=l=>{const g=l.filter(p=>typeof p.grade==='number');return g.length?(g.reduce((s,p)=>s+p.grade,0)/g.length).toFixed(1):''};
+  openModal(`<h2>成績總表</h2><p class="hint" style="margin:0 0 6px">依作者整理這面牆的貼文。${b.react==='grade'?`點貼文可以在詳細頁面給分（滿分 ${gm}）。`:'要打分數，請到牆面設定把互動方式改成「評分」。'}匿名貼文會歸在「匿名」。</p>
+    <table class="gb"><thead><tr><th>作者</th><th>貼文數</th><th>已評分</th><th>平均分數</th><th>按讚／讚成</th><th>留言</th></tr></thead><tbody>
+    ${names.map(n=>{const l=by[n];return`<tr><td><details><summary>${esc(n)}</summary>${l.map(p=>`<div style="font-size:13px;margin:4px 0">・<a href="#" data-open="${esc(p.id)}">${esc(p.title||(p.body||'').slice(0,24)||'（沒有標題）')}</a>${typeof p.grade==='number'?` — ${esc(p.grade)} 分`:''}</div>`).join('')}</details></td>
+      <td class="n">${l.length}</td><td class="n">${l.filter(p=>typeof p.grade==='number').length}</td><td class="n">${avg(l)}</td><td class="n">${l.reduce((s,p)=>s+(p.likes?.n||0)+(p.votes?.up||0),0)}</td><td class="n">${l.reduce((s,p)=>s+S.comments.filter(c=>c.post===p.id).length,0)}</td></tr>`}).join('')||'<tr><td colspan="6">還沒有貼文。</td></tr>'}</tbody></table>
+    <div class="mact"><button class="btn" id="gb-csv">下載成績 CSV</button><span class="sp"></span><button class="btn pri" data-act="close">關閉</button></div>`);
+  $('#md').querySelectorAll('[data-open]').forEach(a=>a.onclick=e=>{e.preventDefault();openPost(a.dataset.open)});
+  $('#gb-csv').onclick=()=>{const rows=[['作者','標題','分數','滿分','按讚','讚成','反對','星級平均','留言數','時間']];
+    for(const n of names)for(const p of by[n])rows.push([n,p.title||(p.body||'').slice(0,40),typeof p.grade==='number'?p.grade:'',gm,p.likes?.n,p.votes?.up,p.votes?.down,p.stars?.n?p.stars.avg.toFixed(1):'',S.comments.filter(c=>c.post===p.id).length,new Date(p.createdAt).toLocaleString('zh-TW')]);
+    saveFile((b.title||'牆面').replace(/[\\/:*?"<>|]/g,'')+'-成績.csv',rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8')};
 }
 async function tlMove(id,d){
   const live=visiblePosts().filter(p=>p.status==='live');const i=live.findIndex(p=>p.id===id),j=i+d;if(i<0||j<0||j>=live.length)return;
@@ -913,8 +1116,12 @@ document.addEventListener('click',e=>{
     case'share':shareBox();break;
     case'slides':openSS();break;
     case'ssclose':closeSS();break;
+    case'ssauto':if(S.ssAuto){clearInterval(S.ssAuto);S.ssAuto=null}else S.ssAuto=setInterval(()=>{const n=visiblePosts().filter(p=>p.status==='live').length;S.ss=S.ss>=n-1?0:S.ss+1;renderSS()},6000);renderSS();break;
+    case'tts':{const p2=S.posts.find(x=>x.id===S.openPost);if(!p2)break;if(speechSynthesis.speaking){speechSynthesis.cancel();break}
+      const u=new SpeechSynthesisUtterance([p2.title,p2.place,p2.when,(p2.body||'').replace(/[*#~_>-]/g,' ')].filter(Boolean).join('。'));u.lang='zh-TW';u.rate=.95;
+      const vz=speechSynthesis.getVoices().find(v=>/zh[-_](TW|Hant)/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^zh/i.test(v.lang));if(vz)u.voice=vz;speechSynthesis.speak(u);break}
     case'ssgo':S.ss+=+a.dataset.d;renderSS();break;
-    case'newpost':if(!canPost())return;if(effLayout(b)==='map'){S.placing={};renderPosts();toast('點地圖選擇這則貼文的位置');return}postForm(null,{section:a.closest('[data-sec]')?.dataset.sec});break;
+    case'newpost':if(!canPost())return;if(effLayout(b)==='map'){S.placing={};renderPosts();toast('點地圖選擇這則貼文的位置');return}postForm(null,{section:a.closest('[data-sec]')?.dataset.sec||S.secOnly||undefined});break;
     case'cancelplace':S.placing=null;renderPosts();break;
     case'zoom':S.zoom=Math.max(1,Math.min(4,S.zoom+(+a.dataset.d)));renderPosts();break;
     case'pin':if(p){b?.comments!==false?openPost(pid):canEdit(p)&&postForm(p)}break;
