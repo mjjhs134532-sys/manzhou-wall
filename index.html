@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>滿州國中協作牆</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@400;700&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly team / classroom pinboard — lively walls, tidy chrome
+   IDEA: a real bulletin wall: paper cards pinned onto a coloured surface
+   PICTURE: the live board fills the screen; the cards themselves are the picture
+   COLOUR and TYPE: each wall picks its own surface; chrome white/ink with a tomato accent; Noto Sans TC
+   LAYOUT: slim app bar, wall header on the surface, posts below, floating add button */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#15141a);--panel:light-dark(#fff,#201f27);--ink:light-dark(#1d1b26,#f1eff6);--mute:light-dark(#6b6878,#a9a6b6);--line:light-dark(#e4e1db,#34323e);--soft:light-dark(#f1efea,#2a2932);--acc:#e8452c;--acc2:#c93a23}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:inherit}
+.sp{flex:1}
+.bar{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:10px;padding:0 max(3vw,12px);background:var(--panel);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:18px;text-decoration:none}
+.logo svg{width:26px;height:26px}
+#me{display:flex;align-items:center;gap:8px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+.mename{font-weight:500;font-size:15px;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.chip.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#2fae66;margin-right:6px;vertical-align:1px}
+.btn{text-decoration:none;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:hover{background:var(--acc2)}
+.btn.dan{color:var(--acc);border-color:transparent;background:none}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn svg,.ib svg{width:18px;height:18px;flex:none}
+:focus-visible{outline:3px solid #3d7bff;outline-offset:2px}
+.view[hidden]{display:none}
+/* home */
+.home{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.home h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 8px;font-weight:900;text-wrap:balance}
+.home>p{color:var(--mute);margin:0 0 28px;max-width:60ch}
+.home h2{font-size:22px;margin:36px 0 14px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
+.bcard,.bnew,.ftile{border-radius:14px;overflow:hidden;background:var(--panel);border:1px solid var(--line);text-decoration:none;display:flex;flex-direction:column;transition:transform .15s}
+.bcard:hover,.bnew:hover,.ftile:hover{transform:translateY(-2px)}
+.bprev,.fart{aspect-ratio:16/9;display:grid;place-items:center;background-size:cover!important;background-position:center!important}
+.bprev svg{width:46%;max-width:130px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.2))}
+.fart svg{width:52%;filter:drop-shadow(0 3px 6px rgba(0,0,0,.2))}
+.binfo,.ftile>div:last-child{padding:12px 14px;display:grid;gap:2px}
+.binfo b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.binfo span,.ftile span{font-size:13px;color:var(--mute)}
+.ftile b{font-size:18px}.ftile small,.bmeta{font-size:13px;color:var(--acc)!important;font-weight:700}
+.bnew{cursor:pointer;border:2px dashed var(--line);background:none;align-items:center;justify-content:center;min-height:200px;gap:8px;font-weight:700;color:var(--mute)}
+.bnew svg{width:34px;height:34px;color:var(--acc)}
+.fmts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:16px}
+.ftile.static{pointer-events:none}
+.ftabs{display:flex;gap:8px;overflow-x:auto;margin:0 0 24px;padding-bottom:4px}
+.ftabs a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);text-decoration:none;font-weight:500}
+.ftabs a svg{width:26px;height:18px}
+.ftabs a.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fhero,.gate{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}
+.fhero .fart,.gate .fart{border-radius:18px;aspect-ratio:4/3}
+.fhero ul,.gate ol{margin:10px 0 18px;padding-left:22px;color:var(--mute)}
+.perm{background:var(--soft);border-radius:12px;padding:12px 16px;margin:0 0 20px;font-size:15px}
+.empty{color:var(--mute);padding:30px 0}
+/* board */
+.wall{--cw:260px;min-height:calc(100vh - 56px);background-attachment:fixed!important;color:var(--wt);padding:clamp(20px,3vw,40px) max(3vw,12px) 120px}
+.bhead{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-bottom:22px}
+.bhead .tt{flex:1 1 320px}
+.bhead h1{font-size:clamp(28px,4.5vw,44px);line-height:1.08;margin:0;font-weight:900;text-wrap:balance;overflow-wrap:anywhere;text-shadow:var(--ts)}
+.bhead p{margin:6px 0 0;opacity:.9;max-width:70ch;white-space:pre-wrap;text-shadow:var(--ts)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools .btn{background:rgba(255,255,255,.9);color:#1d1b26;border-color:transparent}
+.srch{position:relative}.srch svg{position:absolute;left:12px;top:13px;width:18px;color:#6b6878}
+.srch input{height:44px;width:190px;border-radius:10px;border:0;padding:0 12px 0 38px;background:rgba(255,255,255,.9);color:#1d1b26;font-size:16px}
+.note{font-size:14px;margin:-8px 0 16px;font-weight:500}
+.note:empty{display:none}
+.note span{display:inline-block;background:rgba(255,255,255,.9);color:#1d1b26;padding:6px 12px;border-radius:10px}
+.card{--c:#fff;background:var(--c);color:#1d1b26;border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,.14),0 8px 20px rgba(0,0,0,.12);overflow:hidden;break-inside:avoid;margin:0 0 14px;cursor:pointer;animation:pop .25s ease-out;font-family:var(--ff)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}.bcard,.bnew,.ftile{transition:none}}
+.card>img,.card>video{width:100%;display:block;max-height:420px;object-fit:cover;background:#0001}
+.ct{padding:12px 14px 4px}
+.card h3{font-size:16px;line-height:1.35;margin:0 0 4px;overflow-wrap:anywhere}
+.card p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 6px;font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.tag{font-size:12px;font-weight:700;border-radius:99px;padding:2px 8px;background:#0000000f;color:#3b3946}
+.tag.pin{background:#1d1b26;color:#fff}.tag.gr{background:#1f9d55;color:#fff}
+.lnk{display:flex;align-items:center;gap:6px;margin:4px 0 8px;padding:8px 10px;border-radius:8px;background:#0000000d;font-size:14px;text-decoration:none;overflow:hidden}
+.lnk svg{width:16px;flex:none}.lnk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.poll{display:grid;gap:6px;margin:6px 0 8px}
+.pop{position:relative;display:flex;justify-content:space-between;gap:8px;min-height:38px;align-items:center;padding:0 10px;border:1px solid #0000001f;border-radius:8px;background:#ffffff99;cursor:pointer;font-size:14px;text-align:left;overflow:hidden;color:#1d1b26}
+.pop i{position:absolute;inset:0 auto 0 0;background:#e8452c26;z-index:0}
+.pop span,.pop b{position:relative;z-index:1}.pop b{font-weight:500;white-space:nowrap}
+.pop.on{border-color:var(--acc);font-weight:700}
+.poll small{font-size:12px;color:#5e5b69}
+.card footer{display:flex;align-items:center;gap:2px;padding:0 6px 6px 14px;font-size:13px;color:#5e5b69}
+.who{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{min-width:38px;height:38px;border:0;background:none;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:#5e5b69;font-size:13px;padding:0 6px}
+.ib:hover:not(:disabled){background:#0000000f}.ib:disabled{cursor:default}.ib.on{color:var(--acc)}.ib.on svg{fill:currentColor}
+.ib.up.on{color:#1f9d55}.ib.up.on svg,.ib.dn.on svg{fill:none}
+.rate{display:flex;align-items:center;padding:0 8px 2px 10px;font-size:13px;color:#5e5b69}
+.rate .ib{min-width:30px;height:34px;padding:0 3px}.rate .ib svg{width:20px;height:20px}
+.rate .ib.on{color:#f0a400}.rate .ib.on svg{fill:currentColor}
+.rate em{font-style:normal;margin-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.posts{font-family:var(--ff)}
+.L-wall .posts{columns:var(--cw);column-gap:14px}
+.L-grid .posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--cw)),1fr));gap:14px;align-items:start}.L-grid .card{margin:0}
+.L-stream .posts{max-width:calc(var(--cw) * 2.5);margin:0 auto}
+.grp{margin-bottom:26px}
+.grph{display:flex;align-items:center;gap:6px;margin-bottom:10px;border-bottom:2px solid color-mix(in srgb,var(--wt) 35%,transparent);padding-bottom:6px}
+.grph input,.colh input{flex:1;height:40px;border:0;border-radius:8px;background:transparent;font-weight:700;font-size:17px;padding:0 8px;color:var(--wt)}
+.grph input:focus,.colh input:focus{background:rgba(255,255,255,.92);color:#1d1b26}
+.grph .ib,.colh .ib{color:var(--wt)}
+.L-columns .posts{display:flex;gap:14px;overflow-x:auto;align-items:flex-start;padding-bottom:14px}
+.col{flex:0 0 min(calc(var(--cw) + 30px),82vw);background:rgba(255,255,255,.3);border-radius:14px;padding:10px;min-height:120px}
+.col.over{outline:3px dashed rgba(255,255,255,.9)}
+.colh{display:flex;gap:4px;align-items:center;margin-bottom:10px}
+.addc{width:100%;min-height:44px;border:2px dashed color-mix(in srgb,var(--wt) 60%,transparent);background:none;border-radius:10px;cursor:pointer;color:var(--wt);font-weight:500}
+.newcol{flex:0 0 220px;background:none;border:2px dashed color-mix(in srgb,var(--wt) 60%,transparent);border-radius:14px;min-height:120px;color:var(--wt);font-weight:700;cursor:pointer}
+.addgrp{margin-top:4px}
+.cvwrap{overflow:auto;border-radius:12px;background:rgba(255,255,255,.12);height:calc(100vh - 230px);min-height:420px}
+.L-canvas .posts{position:relative;width:2400px;height:1600px}
+.L-canvas .posts .card{position:absolute;width:var(--cw);margin:0;touch-action:none;cursor:grab}
+.L-canvas .card.drag{cursor:grabbing;z-index:5;box-shadow:0 14px 40px rgba(0,0,0,.3)}
+.tl{display:flex;align-items:flex-start;overflow-x:auto;padding:0 6px 20px;scroll-snap-type:x proximity}
+.tli{flex:0 0 var(--cw);position:relative;padding-top:56px;scroll-snap-align:start}
+.tli::before{content:"";position:absolute;left:-14px;right:0;top:27px;height:3px;background:var(--wt);opacity:.6}
+.tli .dot{position:absolute;left:calc(50% - 9px);top:19px;width:19px;height:19px;border-radius:50%;background:var(--wt);border:4px solid var(--acc)}
+.tli .when{position:absolute;left:0;right:0;top:-2px;text-align:center;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tli .card{margin:0}
+.tlgap{flex:0 0 46px;position:relative;align-self:stretch;padding-top:56px}
+.tlgap::before{content:"";position:absolute;left:0;right:0;top:27px;height:3px;background:var(--wt);opacity:.6}
+.tlgap button{position:absolute;left:5px;top:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--wt);color:var(--acc);cursor:pointer;display:grid;place-items:center;opacity:.85}
+.tlgap button svg{width:18px}
+.mv{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.mv .ib{background:rgba(255,255,255,.85);color:#1d1b26}.mv .ib:disabled{opacity:.35}
+.mapbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.mapbar .btn{background:rgba(255,255,255,.9);color:#1d1b26;border-color:transparent}
+.mapw{overflow:auto;border-radius:14px;background:#a9cbe0;max-height:70vh}
+.map{position:relative;aspect-ratio:2/1;background:url(world.svg) center/100% 100% no-repeat,#a9cbe0}
+.map.placing{cursor:crosshair;outline:4px solid var(--acc);outline-offset:-4px}
+.mpin{position:absolute;transform:translate(-50%,-100%);width:30px;height:38px;border:0;background:none;cursor:pointer;padding:0}
+.mpin svg{width:30px;height:38px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.mpin span{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);background:#1d1b26;color:#fff;font-size:12px;padding:2px 7px;border-radius:6px;white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.maplist{margin-top:18px}
+.blank{text-align:center;padding:60px 16px}
+.blank b{display:block;font-size:22px;margin-bottom:6px}
+.fab{position:fixed;right:max(3vw,16px);bottom:max(3vw,16px);width:62px;height:62px;border-radius:50%;border:0;background:var(--acc);color:#fff;box-shadow:0 8px 24px rgba(232,69,44,.45);cursor:pointer;display:grid;place-items:center;z-index:15}
+.fab svg{width:28px;height:28px}.fab:hover{background:var(--acc2)}
+.fab[hidden]{display:none}
+.card.pend{outline:3px dashed rgba(29,27,38,.45);outline-offset:-3px;cursor:default}
+.pbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 10px 10px 14px}
+.badge{font-size:12px;font-weight:700;background:#1d1b26;color:#fff;border-radius:99px;padding:3px 9px}
+.pbar button{min-height:36px;padding:0 12px;border-radius:8px;border:0;cursor:pointer;font-weight:700;font-size:14px}
+.pbar .ok{background:#1f9d55;color:#fff}.pbar .no{background:#0000001a;color:#1d1b26}
+/* modal */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(15,12,20,.5);display:grid;place-items:center;padding:12px}
+.ov[hidden]{display:none}
+#ov2{z-index:55}
+.md{background:var(--panel);color:var(--ink);border-radius:18px;width:min(600px,100%);max-height:92vh;overflow:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.md.wide{width:min(900px,100%)}
+.md h2{margin:0 0 14px;font-size:22px}
+.md h3.sec{font-size:15px;margin:22px 0 4px;padding-top:14px;border-top:1px solid var(--line);color:var(--mute)}
+.md label,.lab{display:block;font-size:14px;font-weight:700;margin:12px 0 6px}
+.md input[type=text],.md input[type=url],.md input[type=number],.md textarea,.md select{width:100%;font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px}
+.md textarea{min-height:100px;resize:vertical}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.opt{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 6px;cursor:pointer;display:grid;justify-items:center;gap:4px;font-size:14px}
+.opt svg{width:44px;height:30px;color:var(--mute)}
+.opt.sel{border-color:var(--acc)}.opt.sel svg{color:var(--acc)}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);cursor:pointer}
+.sw button.sel{outline:3px solid var(--acc);outline-offset:2px}
+.sw.bgs button{width:64px;border-radius:10px;background-size:cover!important}
+.att{display:flex;flex-wrap:wrap;gap:8px}
+.drop.over{outline:3px dashed var(--acc)}
+.pv{position:relative;margin-top:8px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pv img,.pv video{width:100%;max-height:240px;object-fit:cover;display:block}
+.pv .fileline{padding:14px}
+.pv .btn{position:absolute;top:8px;right:8px}
+.mact{display:flex;gap:8px;margin-top:20px;align-items:center;flex-wrap:wrap}
+.chk{display:flex!important;align-items:flex-start;gap:10px;font-weight:500!important;cursor:pointer;min-height:40px;margin:6px 0 0!important}
+.chk input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin-top:2px}
+.hint{font-size:14px;color:var(--mute);margin:4px 0 0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.det .card{cursor:default;box-shadow:none;border:1px solid var(--line)}
+.det .card>img,.det .card>video{max-height:none}
+.coms{display:grid;gap:10px;margin:8px 0 14px}
+.com{background:var(--soft);border-radius:10px;padding:8px 12px;position:relative}
+.com small{color:var(--mute);display:block;font-size:13px}
+.com div{white-space:pre-wrap;overflow-wrap:anywhere}
+.com .ib{position:absolute;right:4px;top:4px;color:var(--mute)}
+.cf{display:flex;gap:8px;flex-wrap:wrap}.cf input[type=text]{flex:1}.cf .chk{flex:1 1 100%;margin:0!important;min-height:34px}
+.grade{display:flex;gap:8px;align-items:center;margin:10px 0}.grade input{width:110px!important}
+.draw canvas{width:100%;aspect-ratio:8/5;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none;cursor:crosshair;display:block}
+.dtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.dtools .sw button{width:34px;height:34px}
+.dsz{display:flex;gap:4px}.dsz button{width:40px;height:40px;border-radius:8px;border:2px solid var(--line);background:var(--bg);cursor:pointer;display:grid;place-items:center}
+.dsz button.sel{border-color:var(--acc)}.dsz i{display:block;border-radius:50%;background:var(--ink)}
+/* slideshow */
+.ss{position:fixed;inset:0;z-index:70;background:#16141c;color:#fff;display:grid;grid-template-rows:auto 1fr auto}
+.ss[hidden]{display:none}
+.ssh{display:flex;align-items:center;gap:10px;padding:12px 18px}
+.ssb{display:grid;place-items:center;overflow:auto;padding:10px 18px}
+.ssb .card{width:min(760px,100%);cursor:default;font-size:19px}.ssb .card h3{font-size:clamp(22px,3vw,34px)}.ssb .card p{font-size:clamp(17px,2vw,21px)}
+.ssb .card>img,.ssb .card>video{max-height:52vh;object-fit:contain;background:#000}
+.ssf{display:flex;justify-content:center;gap:12px;padding:14px}
+.ssf .btn,.ssh .btn{background:#ffffff1a;border-color:#ffffff33;color:#fff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1b26;color:#fff;padding:10px 16px;border-radius:10px;z-index:80;font-size:15px;max-width:90vw}
+.toast[hidden]{display:none}
+.copyta{width:100%;min-height:180px;margin-top:10px}
+@media(max-width:600px){.fhero,.gate{grid-template-columns:1fr}.fhero .fart,.gate .fart{order:-1}.mename{display:none}.srch input{width:100%}.srch{flex:1 1 100%}.bar .chip{display:none}.tools .btn span{display:none}.row2{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+
+/* accounts, menus, admin */
+.umenu{position:relative}
+.ubtn{display:flex;align-items:center;gap:8px;border:0;background:none;cursor:pointer;padding:4px 6px;border-radius:10px;min-height:44px}
+.ubtn:hover{background:var(--soft)}
+.dd{position:absolute;right:0;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.15);min-width:180px;padding:6px;display:grid;z-index:30}
+.dd[hidden]{display:none}
+.dd a,.dd button{display:flex;align-items:center;min-height:42px;padding:0 12px;border-radius:8px;border:0;background:none;text-decoration:none;cursor:pointer;text-align:left;font-size:15px}
+.dd a:hover,.dd button:hover{background:var(--soft)}
+.guestnote{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--soft);border-radius:12px;padding:12px 16px;margin:0 0 22px}
+.guestnote p{margin:0;flex:1 1 280px}
+.auth{max-width:420px;margin:0 auto}
+.err{color:var(--acc);font-size:14px;margin:8px 0 0;min-height:1em}
+.admin{padding:clamp(24px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.admin h1{font-size:clamp(30px,4vw,42px);margin:0 0 16px;line-height:1.1}
+.atabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:22px}
+.atabs a{flex:none;padding:12px 16px;text-decoration:none;font-weight:500;border-bottom:3px solid transparent;margin-bottom:-1px;color:var(--mute)}
+.atabs a.sel{color:var(--ink);border-color:var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-bottom:24px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat b{display:block;font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:14px}
+.tbl{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+.tbl th,.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:13px;color:var(--mute);font-weight:700;background:var(--soft)}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums}
+.tbl .acts{display:flex;flex-wrap:wrap;gap:6px}
+.tbl select{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 8px}
+.pill{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.pill.on{background:#1f9d5522;color:#1f9d55}.pill.off{background:#e8452c22;color:var(--acc)}
+.form{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:22px}
+.form h2{font-size:18px;margin:0 0 6px}
+.form .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+.form label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px}
+.form input[type=text],.form input[type=password],.form select{width:100%;font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;min-height:44px}
+.pq{display:grid;gap:12px}
+.pqi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;align-items:center}
+.pqi img{width:72px;height:72px;object-fit:cover;border-radius:8px}
+.pqi small{color:var(--mute)}
+.md input[type=password]{width:100%;font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px}}
+@media(max-width:600px){.fmts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ftile b{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="logo" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="22" rx="4" fill="#e8452c"/><rect x="7" y="11" width="8" height="7" rx="1.5" fill="#fff3b0"/><rect x="17" y="11" width="8" height="12" rx="1.5" fill="#fff"/><rect x="7" y="20" width="8" height="4" rx="1.2" fill="#cfe6ff"/><circle cx="16" cy="6" r="3" fill="#1d1b26"/></svg><span id="sitename">滿州國中協作牆</span></a>
+  <span class="sp"></span>
+  <span class="chip" id="status">連線中…</span><span id="me"></span>
+</header>
+
+<main id="home" class="view home"><p class="empty">載入中…</p></main>
+<main id="admin" class="view admin" hidden></main>
+
+<main id="board" class="view wall" hidden>
+  <div class="bhead">
+    <div class="tt"><h1 id="btitle"></h1><p id="bdesc"></p></div>
+    <div class="tools">
+      <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="搜尋貼文" aria-label="搜尋貼文"></label>
+      <button class="btn" data-act="slides"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M10 8.5v5l4-2.5z"/></svg><span>投影片</span></button>
+      <button class="btn" data-act="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>分享</span></button>
+      <button class="btn" data-act="settings" id="setbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>設定</span></button>
+    </div>
+  </div>
+  <div class="note" id="bnote"></div>
+  <div id="posts-host"></div>
+  <button class="fab" data-act="newpost" id="fab" aria-label="新增貼文" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+</main>
+
+<div class="ov" id="ov" hidden><div class="md" id="md" role="dialog" aria-modal="true"></div></div>
+<div class="ov" id="ov2" hidden><div class="md wide" id="md2" role="dialog" aria-modal="true"></div></div>
+<div class="ss" id="ss" hidden></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="qrcode.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const UPRE=/^[a-f0-9]{24}\.(jpg|png|gif|webp|mp4|webm|mov|pdf)$/;
+const okUp=u=>typeof u==='string'&&UPRE.test(u);
+const ICON={
+ heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.2 0 3.6 1.2 5.2 3 1.6-1.8 3-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>',
+ chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>',
+ pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>',
+ link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+ file:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+ up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+ dn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>',
+ left:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+ star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4l-5.5 2.9 1-6.2L3 9.7l6.2-.9z"/></svg>',
+ grade:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M7 16l3-9 3 9M8 13h4M16 8v6M13 11h6"/></svg>',
+ brush:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L12 14.8 9.2 12z"/><path d="M8 13c-2.5 0-4 1.8-4 4 0 1.5-1 2.5-2 3 4 1 8-.5 8-4.2z"/></svg>',
+ img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L5 20"/></svg>',
+ cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
+ chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'
+};
+const REACTS={like:'按讚',vote:'投票',star:'星級',grade:'評分',none:'關閉'};
+const RICON={like:ICON.heart,vote:ICON.up,star:ICON.star,grade:ICON.grade,none:ICON.x};
+const LAYOUTS={
+ wall:{name:'牆面',icon:'<rect x="2" y="2" width="12" height="16" rx="2"/><rect x="16" y="2" width="12" height="9" rx="2"/><rect x="30" y="2" width="12" height="13" rx="2"/><rect x="2" y="20" width="12" height="8" rx="2"/><rect x="16" y="13" width="12" height="15" rx="2"/><rect x="30" y="17" width="12" height="11" rx="2"/>'},
+ grid:{name:'網格',icon:'<rect x="2" y="2" width="12" height="12" rx="2"/><rect x="16" y="2" width="12" height="12" rx="2"/><rect x="30" y="2" width="12" height="12" rx="2"/><rect x="2" y="16" width="12" height="12" rx="2"/><rect x="16" y="16" width="12" height="12" rx="2"/><rect x="30" y="16" width="12" height="12" rx="2"/>'},
+ stream:{name:'串流',icon:'<rect x="12" y="2" width="20" height="8" rx="2"/><rect x="12" y="12" width="20" height="7" rx="2"/><rect x="12" y="21" width="20" height="7" rx="2"/>'},
+ columns:{name:'欄位',icon:'<rect x="2" y="2" width="12" height="4" rx="1"/><rect x="16" y="2" width="12" height="4" rx="1"/><rect x="30" y="2" width="12" height="4" rx="1"/><rect x="2" y="8" width="12" height="9" rx="2"/><rect x="2" y="19" width="12" height="7" rx="2"/><rect x="16" y="8" width="12" height="12" rx="2"/><rect x="30" y="8" width="12" height="6" rx="2"/>'},
+ canvas:{name:'畫布',icon:'<rect x="3" y="4" width="11" height="9" rx="2"/><rect x="22" y="2" width="12" height="10" rx="2"/><rect x="12" y="16" width="12" height="10" rx="2"/><rect x="31" y="17" width="10" height="9" rx="2"/><path d="M14 9 22 7M24 20l7 1" stroke="currentColor" stroke-width="1.4" fill="none"/>'},
+ timeline:{name:'時間軸',icon:'<rect x="1" y="13.5" width="42" height="3" rx="1.5"/><circle cx="8" cy="15" r="3.5"/><circle cx="22" cy="15" r="3.5"/><circle cx="36" cy="15" r="3.5"/><rect x="2" y="1" width="12" height="9" rx="2"/><rect x="16" y="20" width="12" height="9" rx="2"/><rect x="30" y="1" width="12" height="9" rx="2"/>'},
+ map:{name:'地圖',icon:'<path d="M2 6l12-4 16 4 12-4v22l-12 4-16-4-12 4z" opacity=".35"/><path d="M22 4c-4 0-7 3-7 7 0 5 7 12 7 12s7-7 7-12c0-4-3-7-7-7zm0 10a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/>'}
+};
+const FMT={
+ wall:{bg:'sunset',desc:'磚牆式自動排列',long:'貼文像磚塊一樣自動往上堆疊，長短不一也排得整齊。',use:['收集想法和回饋','展示作品、照片','課堂暖身提問']},
+ grid:{bg:'sky',desc:'整齊的列與行',long:'每則貼文排成整齊的格狀，一眼就能瀏覽全部。',use:['作品集和資源清單','比較多個選項','照片牆']},
+ stream:{bg:'mint',desc:'由上而下單欄閱讀',long:'貼文由上而下排成一欄，像部落格或動態牆一樣好讀。',use:['公告和更新','討論串','學習日誌']},
+ columns:{bg:'plum',desc:'分欄整理，可拖曳移動',long:'把貼文分到不同欄位，像看板一樣拖曳在欄位間移動。',use:['待辦／進行中／完成','分組報告','優缺點比較']},
+ canvas:{bg:'cork',desc:'自由擺放任何位置',long:'貼文可以拖到畫布上任何地方，自由排列成你要的樣子。',use:['心智圖和關係圖','故事板','自由腦力激盪']},
+ timeline:{bg:'slate',desc:'沿著一條線依序排列',long:'貼文排在一條橫向時間線上，可以在任兩則之間插入，也能左右調整順序。',use:['歷史事件年表','專案里程碑','步驟流程']},
+ map:{bg:'paper',desc:'在世界地圖上插旗',long:'在地圖上點一下就能把貼文釘在那個位置，適合跟地點有關的內容。',use:['旅遊清單','田野調查地點','各地案例分享']}
+};
+const licon=k=>`<svg viewBox="0 0 44 30" fill="currentColor">${(LAYOUTS[k]||LAYOUTS.wall).icon}</svg>`;
+const BGS=[
+ {id:'cork',name:'軟木',css:'radial-gradient(rgba(90,55,20,.22) 1px,transparent 1.6px) 0 0/10px 10px,#c9a46e',t:'#2b1c0c'},
+ {id:'sky',name:'晴空',css:'linear-gradient(160deg,#7cc4ff,#3d6bff)',t:'#fff'},
+ {id:'sunset',name:'夕陽',css:'linear-gradient(160deg,#ffb36b,#ff5f6d)',t:'#fff'},
+ {id:'plum',name:'夜幕',css:'linear-gradient(160deg,#3d2d62,#151224)',t:'#fff'},
+ {id:'mint',name:'薄荷',css:'#bfe8d6',t:'#14382a'},
+ {id:'paper',name:'方格紙',css:'linear-gradient(#0000000d 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,#0000000d 1px,transparent 1px) 0 0/24px 24px,#f7f4ec',t:'#1d1b26'},
+ {id:'slate',name:'石板',css:'#2c3440',t:'#fff'},
+ {id:'blush',name:'櫻花',css:'#ffd6df',t:'#4a1626'},
+ {id:'chalk',name:'黑板',css:'radial-gradient(ellipse at 30% 20%,#3f5f4d,#24382d)',t:'#f4f1e4'},
+ {id:'lemon',name:'檸檬',css:'#ffe680',t:'#3b2f00'}
+];
+const FONTS={sans:{name:'黑體',css:'"Noto Sans TC",system-ui,sans-serif'},serif:{name:'明體',css:'"Noto Serif TC","PMingLiU",serif'},kai:{name:'楷書',css:'"LXGW WenKai TC","DFKai-SB","Noto Serif TC",serif'}};
+const SIZES={s:{name:'小',w:210},m:{name:'中',w:260},l:{name:'大',w:340}};
+const COLORS=[['white','#ffffff'],['butter','#fff1a8'],['peach','#ffd6c2'],['pink','#ffd1dc'],['sky','#cfe6ff'],['mint','#d4f1df'],['lilac','#e4d9ff'],['ink','#2d2b38']];
+const bgOf=b=>BGS.find(x=>x.id===b?.bg)||BGS[0];
+const bgCss=b=>okUp(b?.bgImg)?`url("${fileUrl(b.bgImg)}") center/cover no-repeat,#333`:bgOf(b).css;
+const bgText=b=>okUp(b?.bgImg)?'#fff':bgOf(b).t;
+const colorOf=c=>(COLORS.find(x=>x[0]===c)||COLORS[0])[1];
+const effLayout=b=>LAYOUTS[b?.layout]?b.layout:'wall';
+
+const S={me:null,settings:{siteName:'滿州國中協作牆',allowSignup:true},needsSetup:false,boards:[],boardsLoaded:false,cur:null,board:null,posts:[],comments:[],perms:{},q:'',openPost:null,dragging:false,pendingRender:false,placing:null,zoom:1,ss:null,fmt:null,view:'home',adminTab:'overview'};
+let es=null;
+/* ---------- Supabase 連線 ---------- */
+const CFG=window.WALL_CONFIG||{};
+const SB=(/^https?:\/\/.+/.test(CFG.supabaseUrl||'')&&CFG.supabaseKey&&window.supabase)?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+const FILE_BASE=String(CFG.supabaseUrl||'').replace(/\/+$/,'')+'/storage/v1/object/public/uploads/';
+const fileUrl=p=>FILE_BASE+p;
+const TOKEN=(()=>{let t='';try{t=localStorage.getItem('wall-key')||''}catch(e){}if(!/^[a-f0-9]{32,64}$/.test(t)){const a=new Uint8Array(16);crypto.getRandomValues(a);t=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('wall-key',t)}catch(e){}}return t})();
+const errMsg=m=>{m=String(m||'發生錯誤');return/Invalid login credentials/i.test(m)?'電子郵件或密碼錯誤':/Email not confirmed/i.test(m)?'請先到信箱點確認連結，再回來登入':/already (been )?registered/i.test(m)?'這個電子郵件已經註冊過了':/Password should be at least/i.test(m)?'密碼至少 8 個字':/rate limit|too many/i.test(m)?'操作太頻繁，請稍後再試':/Failed to fetch|NetworkError|Load failed/i.test(m)?'連線失敗，請檢查網路':/valid email|invalid format/i.test(m)?'電子郵件格式不正確':m};
+async function rpc(fn,args){const {data,error}=await SB.rpc(fn,args||{});if(error)throw new Error(errMsg(error.message));return data}
+async function api(method,url,body){
+  if(!SB)throw new Error('網站還沒設定好');
+  const m=method+' '+url;let x;const done=r=>{ping();return r??true};
+  if(m==='GET /api/me')return rpc('get_me');
+  if(m==='GET /api/boards')return{boards:await rpc('list_boards')};
+  if(m==='POST /api/boards')return done({id:await rpc('create_board',{p:body})});
+  if(x=m.match(/^GET \/api\/boards\/([\w-]+)$/))return rpc('get_board',{p_id:x[1],p_token:TOKEN});
+  if(x=m.match(/^PATCH \/api\/boards\/([\w-]+)$/))return done(await rpc('update_board',{p_id:x[1],p:body}));
+  if(x=m.match(/^DELETE \/api\/boards\/([\w-]+)$/))return done(await rpc('delete_board',{p_id:x[1]}));
+  if(x=m.match(/^POST \/api\/boards\/([\w-]+)\/duplicate$/))return done({id:await rpc('duplicate_board',{p_id:x[1]})});
+  if(x=m.match(/^POST \/api\/boards\/([\w-]+)\/posts$/)){const {nick,...p}=body;return done(await rpc('create_post',{p_board:x[1],p,p_token:TOKEN,p_nick:nick||''}))}
+  if(x=m.match(/^PATCH \/api\/posts\/([\w-]+)$/))return done(await rpc('update_post',{p_id:x[1],p:body,p_token:TOKEN}));
+  if(x=m.match(/^DELETE \/api\/posts\/([\w-]+)$/))return done(await rpc('delete_post',{p_id:x[1],p_token:TOKEN}));
+  if(x=m.match(/^POST \/api\/posts\/([\w-]+)\/approve$/))return done(await rpc('approve_post',{p_id:x[1]}));
+  if(x=m.match(/^POST \/api\/posts\/([\w-]+)\/react$/))return done(await rpc('react',{p_id:x[1],p_kind:body.kind,p_value:String(body.value),p_token:TOKEN}));
+  if(x=m.match(/^POST \/api\/posts\/([\w-]+)\/comments$/))return done(await rpc('add_comment',{p_post:x[1],p_text:body.text,p_anon:!!body.anon,p_token:TOKEN,p_nick:body.nick||''}));
+  if(x=m.match(/^DELETE \/api\/comments\/([\w-]+)$/))return done(await rpc('delete_comment',{p_id:x[1],p_token:TOKEN}));
+  if(m==='PATCH /api/me')return rpc('update_my_name',{p_name:body.name});
+  if(m==='GET /api/admin/overview')return rpc('admin_overview');
+  if(m==='GET /api/admin/users')return{users:await rpc('admin_users')};
+  if(x=m.match(/^PATCH \/api\/admin\/users\/([\w-]+)$/))return rpc('admin_set_user',{p_id:x[1],p_role:body.role??null,p_disabled:body.disabled??null});
+  if(m==='GET /api/admin/pending')return{posts:await rpc('admin_pending')};
+  if(m==='PATCH /api/admin/settings')return{settings:await rpc('admin_set_settings',{p:body})};
+  if(m==='POST /api/admin/cleanup'){const names=await rpc('admin_unused_files');for(let i=0;i<names.length;i+=100){const {error}=await SB.storage.from('uploads').remove(names.slice(i,i+100));if(error)throw new Error(errMsg(error.message))}return{removed:names.length}}
+  throw new Error('不支援的操作');
+}
+const EXT={'image/jpeg':'jpg','image/png':'png','image/gif':'gif','image/webp':'webp','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov','application/pdf':'pdf'};
+async function upload(file,name){
+  const ext=EXT[file.type];if(!ext)throw new Error('只支援照片、MP4/WebM/MOV 影片和 PDF');
+  if(file.size>20*1024*1024)throw new Error('檔案超過 20 MB');
+  const a=new Uint8Array(12);crypto.getRandomValues(a);const path=[...a].map(x=>x.toString(16).padStart(2,'0')).join('')+'.'+ext;
+  const {error}=await SB.storage.from('uploads').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'31536000'});
+  if(error)throw new Error(/exceed|too large|size/i.test(error.message)?'檔案超過 20 MB':'上傳失敗：'+errMsg(error.message));
+  return{path,kind:file.type.startsWith('image/')?'image':file.type.startsWith('video/')?'video':'file',name:String(name||file.name||'').slice(0,120)};
+}
+/* 即時更新：有人改動時用 Supabase 廣播通知大家重新整理；收不到通知時每 15 秒自動更新 */
+let chan=null,rtOk=false,lastLoad=0;
+function listen(){if(!SB||chan)return;chan=SB.channel('wall-changes',{config:{broadcast:{self:false}}});
+  chan.on('broadcast',{event:'change'},({payload})=>{if(S.view==='board'&&payload?.board&&payload.board!==S.cur)return;reload()});
+  chan.subscribe(st=>{rtOk=st==='SUBSCRIBED';setStatus(rtOk)})}
+function ping(){try{chan&&rtOk&&chan.send({type:'broadcast',event:'change',payload:{board:S.view==='board'?S.cur:null}})}catch(e){}}
+setInterval(()=>{if(document.hidden||S.view==='admin'||S.dragging||patt==='busy')return;if(Date.now()-lastLoad>(rtOk?60000:15000))reload()},5000);
+async function refreshMe(){try{const j=await api('GET','/api/me');S.me=j.user;S.settings=j.settings;S.needsSetup=j.needsSetup}catch(e){toast(e.message)}renderMe()}
+
+/* ---------- api ---------- */
+async function act(fn,okMsg){try{const r=await fn();if(okMsg)toast(okMsg);reload();return r||true}catch(e){toast(e.message);return false}}
+let rt=null;function reload(){clearTimeout(rt);rt=setTimeout(()=>{if(S.view==='board')loadBoard();else if(S.view==='admin')renderAdmin();else loadHome()},60)}
+async function loadHome(){lastLoad=Date.now();try{const j=await api('GET','/api/boards');S.boards=j.boards;S.boardsLoaded=true}catch(e){toast(e.message)}if(S.view==='home')renderHome()}
+async function loadBoard(){
+  const id=S.cur;if(!id)return;lastLoad=Date.now();
+  try{const j=await api('GET','/api/boards/'+id);if(S.cur!==id)return;S.board=j.board;S.posts=j.posts;S.comments=j.comments;S.perms=j.perms;S.missing=false}
+  catch(e){if(S.cur!==id)return;S.board=null;S.posts=[];S.comments=[];S.perms={};S.missing=true}
+  renderHead();if(!S.dragging)renderPosts();else S.pendingRender=true;renderDetail();renderSS();
+}
+
+/* ---------- helpers ---------- */
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2800)}
+function note(m){const n=$('#bnote');if(n)n.innerHTML=m?`<span>${esc(m)}</span>`:''}
+function ago(ts){if(!ts)return'';const s=(Date.now()-ts)/1000;if(s<60)return'剛剛';if(s<3600)return Math.floor(s/60)+' 分鐘前';if(s<86400)return Math.floor(s/3600)+' 小時前';if(s<604800)return Math.floor(s/86400)+' 天前';const d=new Date(ts);return`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`}
+const safeLink=u=>{u=String(u||'').trim();if(!u)return'';try{const x=new URL(u);return x.protocol==='https:'||x.protocol==='http:'?x.href:''}catch(e){return''}};
+const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
+const mediaOf=p=>{const a=p.att;if(!a||!okUp(a.path))return null;return{k:a.k,src:fileUrl(a.path),name:a.name||'附件'}};
+const isStaff=()=>!!S.me&&['teacher','admin'].includes(S.me.role);
+const curBoard=()=>S.view==='board'?S.board:null;
+const isMod=()=>!!S.perms.mod;
+const canPost=()=>!!S.perms.canPost;
+const canInteract=()=>!!S.perms.canInteract;
+const canEdit=p=>!!S.board&&!S.board.frozen&&(isMod()||p.mine);
+const tkey=p=>typeof p.order==='number'?p.order:(p.createdAt||0);
+const nick=()=>{try{return localStorage.getItem('wall-nick')||''}catch(e){return''}};
+const setNick=v=>{try{localStorage.setItem('wall-nick',v)}catch(e){}};
+function setStatus(live){const s=$('#status');s.className='chip'+(live?' live':'');s.textContent=live?'即時同步':'重新連線中…'}
+function renderMe(){
+  $('#sitename').textContent=S.settings.siteName||'滿州國中協作牆';document.title=S.settings.siteName||'滿州國中協作牆';
+  const m=$('#me');
+  if(S.me){m.innerHTML=`<div class="umenu"><button class="ubtn" data-act="umenu" aria-haspopup="true"><span class="av"></span><span class="mename"></span></button><div class="dd" id="dd" hidden>
+    ${S.me.role==='admin'?'<a href="#admin">後台管理</a>':''}<a href="#">我的牆面</a><button data-act="account">帳號設定</button><button data-act="logout">登出</button></div></div>`;
+    m.querySelector('.av').textContent=(S.me.name||'我').trim().slice(0,1).toUpperCase();m.querySelector('.mename').textContent=S.me.name+(isStaff()?'':'（待核准）')}
+  else m.innerHTML=`<button class="btn pri sm" data-act="login">老師登入</button>`;
+}
+
+/* ---------- routing ---------- */
+function route(){
+  const h=location.hash;const m=h.match(/^#b-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/);const f=h.match(/^#f-([a-z]+)$/);
+  const prevView=S.view,prevCur=S.cur;
+  S.view=m?'board':h==='#admin'?'admin':'home';S.fmt=f&&LAYOUTS[f[1]]?f[1]:null;
+  const id=m?m[1]:null;
+  if(id!==S.cur){S.cur=id;S.board=null;S.posts=[];S.comments=[];S.perms={};S.q='';S.placing=null;S.zoom=1;$('#q').value='';closeModal();closeSS()}
+  $('#home').hidden=S.view!=='home';$('#board').hidden=S.view!=='board';$('#admin').hidden=S.view!=='admin';
+  listen();
+  if(S.view==='board'){renderHead();renderPosts();loadBoard()}else if(S.view==='admin')renderAdmin();else{renderHome();loadHome()}
+  window.scrollTo(0,0);
+}
+
+/* ---------- home ---------- */
+function boardCards(list){
+  return list.map(b=>`<a class="bcard" href="#b-${esc(b.id)}"><div class="bprev" style="background:${bgCss(b)};color:${bgText(b)}">${licon(effLayout(b))}</div><div class="binfo"><b>${esc(b.title||'未命名的牆')}</b>
+    <span>${esc(LAYOUTS[effLayout(b)].name)} · ${esc(b.posts)} 則貼文${b.ownerName?' · '+esc(b.ownerName):''}${b.frozen?' · 已凍結':''}${b.listed?'':' · 不公開列出'}</span>${b.pending?`<span class="bmeta">${esc(b.pending)} 則待審核</span>`:''}</div></a>`).join('');
+}
+const fmtTile=(k,n)=>{const g=BGS.find(x=>x.id===FMT[k].bg);return`<a class="ftile" href="#f-${k}"><div class="fart" style="background:${g.css};color:${g.t}">${licon(k)}</div><div><b>${LAYOUTS[k].name}</b><span>${FMT[k].desc}</span><small>${n?n+' 面牆':isStaff()?'開始建立':'查看'}</small></div></a>`};
+function renderHome(){
+  const H=$('#home');
+  if(!SB){H.innerHTML=`<div class="auth" style="max-width:640px"><h1>還差一步就完成</h1><p>網站還沒連上資料庫。請打開網站資料夾裡的 <b>config.js</b>，填入 Supabase 的 Project URL 和 Publishable key（或 anon key），儲存後重新上傳網站。</p><p class="hint">詳細步驟請看 README.md 的「步驟 3」。</p></div>`;return}
+  if(S.needsSetup){H.innerHTML=`<div class="auth"><h1>歡迎使用${esc(S.settings.siteName||'協作牆')}</h1><p style="color:var(--mute)">資料庫已經設定好了。現在請註冊第一個帳號，<b>第一個註冊的帳號會自動成為管理員</b>，可以進入後台核准其他老師的帳號。</p>
+    <button class="btn pri" data-act="register" style="width:100%">註冊管理員帳號</button><p class="hint" style="margin-top:10px">已經註冊過？<button class="btn sm" data-act="login">登入</button></p></div>`;return}
+  const all=S.boards;const loading=!S.boardsLoaded?'<p class="empty">載入中…</p>':'';
+  const tabs=`<nav class="ftabs" aria-label="版面"><a href="#"${S.fmt?'':' class="sel"'}>全部</a>${Object.keys(LAYOUTS).map(k=>`<a href="#f-${k}"${S.fmt===k?' class="sel"':''}>${licon(k)}${LAYOUTS[k].name}</a>`).join('')}</nav>`;
+  const guest=isStaff()?'':S.me?`<div class="guestnote"><p>${S.me.role==='disabled'?'你的帳號已被停用，目前和訪客一樣只能在牆面裡發文。':'你的老師帳號正在等待管理員核准。核准後重新整理頁面，就能建立自己的牆面；在那之前你可以像訪客一樣在牆面裡發文。'}</p></div>`:`<div class="guestnote"><p>訪客不用登入，打開任何一面牆就能直接發文、上傳照片和留言。老師想建立自己的牆面，請先登入${S.settings.allowSignup?'或註冊':''}。</p><button class="btn pri sm" data-act="login">老師登入</button>${S.settings.allowSignup?'<button class="btn sm" data-act="register">註冊老師帳號</button>':''}</div>`;
+  if(S.fmt){
+    const k=S.fmt,F=FMT[k],g=BGS.find(x=>x.id===F.bg),list=all.filter(b=>effLayout(b)===k);
+    H.innerHTML=tabs+guest+`<div class="fhero"><div><h1>${LAYOUTS[k].name}</h1><p style="margin:0">${F.long}</p><ul>${F.use.map(u=>`<li>${u}</li>`).join('')}</ul>
+      ${isStaff()?`<button class="btn pri" data-act="newboard" data-layout="${k}">${ICON.plus}建立新的${LAYOUTS[k].name}牆</button>`:''}</div>
+      <div class="fart" style="background:${g.css};color:${g.t}">${licon(k)}</div></div>
+      <h2>${LAYOUTS[k].name}牆面（${list.length}）</h2><div class="bgrid">${boardCards(list)}</div>
+      ${!list.length&&S.boardsLoaded?`<p class="empty">還沒有${LAYOUTS[k].name}版面的牆。</p>`:''}${loading}`;return}
+  const mine=all.filter(b=>b.mine);
+  H.innerHTML=tabs+guest+`<h1>${esc(S.settings.siteName||'滿州國中協作牆')}</h1><p>選一種版面開始，和大家一起貼上想法、照片、影片與連結。所有變更都會即時同步。</p>
+  <div class="fmts">${Object.keys(LAYOUTS).map(k=>fmtTile(k,all.filter(b=>effLayout(b)===k).length)).join('')}</div>
+  ${isStaff()?`<h2>我的牆面</h2><div class="bgrid"><button class="bnew" data-act="newboard">${ICON.plus}建立新牆面</button>${boardCards(mine)}</div>`:''}
+  <h2>${isStaff()?'所有牆面':'公開的牆面'}</h2><div class="bgrid">${boardCards(isStaff()?all.filter(b=>!b.mine):all)}</div>
+  ${!all.length&&S.boardsLoaded?'<p class="empty">還沒有任何牆面。</p>':''}${loading}`;
+}
+
+/* ---------- board ---------- */
+function renderHead(){
+  const b=S.board;const w=$('#board');
+  w.style.background=bgCss(b);w.style.setProperty('--wt',bgText(b));w.style.setProperty('--ts',okUp(b?.bgImg)?'0 1px 8px rgba(0,0,0,.6)':'none');
+  w.style.setProperty('--ff',(FONTS[b?.font]||FONTS.sans).css);w.style.setProperty('--cw',(SIZES[b?.size]||SIZES.m).w+'px');
+  $('#btitle').textContent=b?(b.title||'未命名的牆'):(S.missing?'找不到這面牆':'載入中…');$('#btitle').style.fontFamily=(FONTS[b?.font]||FONTS.sans).css;
+  $('#bdesc').textContent=b?(b.desc||''):(S.missing?'它可能已被刪除。回到首頁看看其他牆面。':'');
+  $('#fab').hidden=!b||!canPost();$('#setbtn').hidden=!b||!isMod();
+  w.className='view wall L-'+effLayout(b);
+}
+function score(p,mode){
+  if(mode==='vote')return p.votes.up-p.votes.down;if(mode==='star')return p.stars.avg;if(mode==='grade')return typeof p.grade==='number'?p.grade:-1;return p.likes.n}
+function visiblePosts(){
+  const b=S.board;const q=S.q.trim().toLowerCase();const mode=b?.react||'like';
+  const l=S.posts.filter(p=>!q||[p.title,p.body,p.link,p.place,p.when,p.att?.name,p.who].some(t=>String(t||'').toLowerCase().includes(q)));
+  const pend=p=>p.status==='pending'?1:0;
+  if(effLayout(b)==='timeline')return l.sort((a,c)=>pend(a)-pend(c)||tkey(a)-tkey(c));
+  const dir=b?.sort==='old'?1:-1;
+  return l.sort((a,c)=>pend(c)-pend(a)||(c.pinned?1:0)-(a.pinned?1:0)||(b?.sort==='top'?score(c,mode)-score(a,mode):0)||((a.createdAt||0)-(c.createdAt||0))*dir);
+}
+function reactHTML(p,b){
+  const mode=b?.react||'like',dis=canInteract()?'':' disabled';
+  if(mode==='vote')return`<button class="ib up${p.votes.me===1?' on':''}" data-act="react" data-k="vote" data-v="1" aria-label="讚成"${dis}>${ICON.up}<span>${p.votes.up||''}</span></button><button class="ib dn${p.votes.me===-1?' on':''}" data-act="react" data-k="vote" data-v="-1" aria-label="反對"${dis}>${ICON.dn}<span>${p.votes.down||''}</span></button>`;
+  if(mode==='like')return`<button class="ib${p.likes.me?' on':''}" data-act="react" data-k="like" data-v="1" aria-label="按讚"${dis}>${ICON.heart}<span>${p.likes.n||''}</span></button>`;
+  return'';
+}
+function starsHTML(p){
+  const s=p.stars,show=s.me||Math.round(s.avg);
+  return`<div class="rate">${[1,2,3,4,5].map(n=>`<button class="ib${n<=show?' on':''}" data-act="react" data-k="star" data-v="${n}" aria-label="${n} 顆星"${canInteract()&&p.status==='live'?'':' disabled'}>${ICON.star}</button>`).join('')}<em title="${s.me?'你給了 '+s.me+' 顆星':''}">${s.n?s.avg.toFixed(1)+' · '+s.n+' 人':'尚無評分'}</em></div>`;
+}
+function pollHTML(p){
+  const P=p.poll;if(!P||!Array.isArray(P.opts)||P.opts.length<2)return'';const tot=P.total||0;
+  return`<div class="poll">${P.q?`<b style="font-size:14px">${esc(P.q)}</b>`:''}${P.opts.map(o=>{const n=P.counts?.[o.id]||0,pc=tot?Math.round(n*100/tot):0;
+    return`<button class="pop${P.me===o.id?' on':''}" data-act="react" data-k="poll" data-v="${esc(o.id)}"${canInteract()&&p.status==='live'?'':' disabled'}><i style="width:${pc}%"></i><span>${esc(o.t)}</span><b>${pc}% · ${n}</b></button>`}).join('')}<small>${tot} 人投票${P.me?' · 再點一次可取消':''}</small></div>`;
+}
+function bodyHTML(p,b){
+  const m=mediaOf(p),link=safeLink(p.link);
+  const tags=[p.pinned?'<span class="tag pin">置頂</span>':'',p.place&&effLayout(b)!=='map'?`<span class="tag">${esc(p.place)}</span>`:'',
+    (b?.react==='grade'&&typeof p.grade==='number')?`<span class="tag gr">得分 ${esc(p.grade)} / ${esc(b.gradeMax||100)}</span>`:''].filter(Boolean).join('');
+  return`${m?.k==='image'?`<img src="${esc(m.src)}" alt="" loading="lazy" draggable="false">`:m?.k==='video'?`<video src="${esc(m.src)}" controls preload="metadata" playsinline></video>`:''}
+  <div class="ct">${tags?`<div class="tags">${tags}</div>`:''}${p.title?`<h3>${esc(p.title)}</h3>`:''}${p.body?`<p>${esc(p.body)}</p>`:''}
+  ${m?.k==='file'?`<a class="lnk" href="${esc(m.src)}" target="_blank" rel="noopener">${ICON.file}<span>${esc(m.name)}</span></a>`:''}
+  ${link?`<a class="lnk" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${ICON.link}<span>${esc(hostOf(link))}</span></a>`:''}${pollHTML(p)}</div>`;
+}
+function cardHTML(p,full){
+  const b=S.board,lay=effLayout(b),mode=b?.react||'like';
+  const nc=S.comments.filter(c=>c.post===p.id).length;
+  const pos=lay==='canvas'&&!full?`left:${Math.max(0,+p.x||40)}px;top:${Math.max(0,+p.y||40)}px;`:'';
+  const dr=lay==='columns'&&canEdit(p)&&!full&&p.status==='live'?' draggable="true"':'';
+  const dark=p.color==='ink'?'color:#f4f2ee;':'';
+  if(p.status==='pending')return`<article class="card pend" data-id="${esc(p.id)}" style="--c:${colorOf(p.color)};${dark}${pos}">${bodyHTML(p,b)}
+    <div class="pbar"><span class="badge">待審核</span><span class="who" style="font-size:13px">${esc(p.who||'匿名')}</span>
+    ${isMod()?'<button class="no" data-act="reject">拒絕</button><button class="ok" data-act="approve">核准</button>':'<button class="no" data-act="reject">撤回</button>'}</div></article>`;
+  const who=b?.attrib===false?'':(p.who||'匿名');
+  return`<article class="card" data-id="${esc(p.id)}" style="--c:${colorOf(p.color)};${dark}${pos}"${dr}>${bodyHTML(p,b)}
+  ${mode==='star'?starsHTML(p):''}
+  <footer${dark?' style="color:#cfcbe0"':''}><span class="who">${esc(who)}${who?' · ':''}${ago(p.createdAt)}</span>${reactHTML(p,b)}
+  ${b?.comments!==false?`<button class="ib" data-act="open" aria-label="留言">${ICON.chat}<span>${nc||''}</span></button>`:''}
+  ${canEdit(p)?`<button class="ib" data-act="edit" aria-label="編輯">${ICON.pen}</button>`:''}</footer></article>`;
+}
+function secHead(s,cls){const cs=isMod(),n=(S.board.sections||[]).length;
+  return`<div class="${cls}"><input value="${esc(s.name)}" data-sec="${esc(s.id)}" aria-label="分組名稱" maxlength="40"${cs?'':' readonly'}>${cs&&n>1?`<button class="ib" data-act="delsec" data-sec="${esc(s.id)}" aria-label="刪除分組">${ICON.x}</button>`:''}</div>`}
+function renderPosts(){
+  if(S.view!=='board')return;if(S.dragging){S.pendingRender=true;return}
+  const host=$('#posts-host');const b=S.board;
+  if(!b){host.innerHTML=S.missing?'<p class="blank"><a class="btn" href="#">回到首頁</a></p>':'';note('');return}
+  const l=visiblePosts();const lay=effLayout(b);const np=l.filter(p=>p.status==='pending').length;
+  note(b.frozen?'這面牆已凍結，目前不能新增或修改內容。':np?(isMod()?`有 ${np} 則貼文等待你審核，核准後其他人才看得到。`:`你有 ${np} 則貼文正在等待版主審核。`):(!canPost()?'這面牆只開放登入的帳號發文。':(b.moderate&&!isMod()?'這面牆的新貼文需要版主審核後才會顯示。':'')));
+  const blank=!S.posts.length?`<div class="blank"><b>這面牆還是空的</b>${canPost()?(lay==='map'?'點右下角的 +，再點地圖選一個位置。':'點右下角的 + 貼上第一則貼文。'):'等其他人貼上內容吧。'}</div>`:(!l.length?'<div class="blank"><b>沒有符合的貼文</b>換個關鍵字試試。</div>':'');
+  const secs=b.sections?.length?b.sections:[{id:'s1',name:'未分類'}];const ids=secs.map(s=>s.id);const inSec=(p,s)=>(ids.includes(p.section)?p.section:ids[0])===s.id;
+  if(lay==='columns'){
+    host.innerHTML=`<div class="posts">${secs.map(s=>`<section class="col" data-sec="${esc(s.id)}">${secHead(s,'colh')}
+      ${l.filter(p=>inSec(p,s)).map(p=>cardHTML(p)).join('')}${canPost()?`<button class="addc" data-act="newpost">＋ 新增貼文</button>`:''}</section>`).join('')}
+      ${isMod()?'<button class="newcol" data-act="addsec">＋ 新增欄位</button>':''}</div>`;
+  }else if(lay==='canvas'){
+    const old=$('.cvwrap');const sx=old?.scrollLeft||0,sy=old?.scrollTop||0;
+    host.innerHTML=(l.length?'':blank)+`<div class="cvwrap"><div class="posts">${l.map(p=>cardHTML(p)).join('')}</div></div>`;
+    const w=$('.cvwrap');w.scrollLeft=sx;w.scrollTop=sy;
+  }else if(lay==='timeline'){
+    const old=$('.tl');const sx=old?.scrollLeft||0;const ca=canPost(),mv=isMod()&&!b.frozen;
+    const gap=i=>ca?`<div class="tlgap"><button data-act="tlins" data-i="${i}" aria-label="在這裡插入">${ICON.plus}</button></div>`:'<div class="tlgap"></div>';
+    const live=l.filter(p=>p.status==='live');
+    host.innerHTML=(l.length?'':blank)+`<div class="tl posts">${gap(0)}${l.map(p=>{const li=live.indexOf(p);return`<div class="tli"><div class="when">${esc(p.when||'')}</div><div class="dot"></div>${cardHTML(p)}
+      ${mv&&li>=0?`<div class="mv"><button class="ib" data-act="tlmove" data-id="${esc(p.id)}" data-d="-1" aria-label="往前移"${li<=0?' disabled':''}>${ICON.left}</button><button class="ib" data-act="tlmove" data-id="${esc(p.id)}" data-d="1" aria-label="往後移"${li>=live.length-1?' disabled':''}>${ICON.right}</button></div>`:''}</div>${li>=0?gap(li+1):''}`}).join('')}</div>`;
+    $('.tl').scrollLeft=sx;
+  }else if(lay==='map'){
+    const old=$('.mapw');const sx=old?.scrollLeft||0,sy=old?.scrollTop||0;
+    const pins=l.filter(p=>typeof p.lat==='number'&&typeof p.lng==='number');
+    host.innerHTML=`<div class="mapbar">${canPost()?`<button class="btn sm" data-act="newpost">${ICON.plus}${S.placing?'點地圖選位置…':'新增地點'}</button>`:''}${S.placing?'<button class="btn sm" data-act="cancelplace">取消</button>':''}<span class="sp"></span>
+      <button class="btn sm" data-act="zoom" data-d="-1" aria-label="縮小">－</button><button class="btn sm" data-act="zoom" data-d="1" aria-label="放大">＋</button></div>
+      <div class="mapw"><div class="map${S.placing?' placing':''}" style="width:${S.zoom*100}%">${pins.map(p=>`<button class="mpin" data-act="pin" data-id="${esc(p.id)}" style="left:${(p.lng+180)/360*100}%;top:${(85-p.lat)/145*100}%" aria-label="${esc(p.place||p.title||'地點')}">
+        <svg viewBox="0 0 30 38"><path d="M15 1C7.3 1 1 7.1 1 14.7 1 25 15 37 15 37s14-12 14-22.3C29 7.1 22.7 1 15 1z" fill="${p.status==='pending'?'#888':colorOf(p.color)}" stroke="#1d1b26" stroke-width="2"/><circle cx="15" cy="14.5" r="5" fill="#e8452c"/></svg>${p.place||p.title?`<span>${esc(p.place||p.title)}</span>`:''}</button>`).join('')}</div></div>
+      <div class="maplist">${blank}<div class="posts" style="columns:var(--cw);column-gap:14px">${l.map(p=>cardHTML(p)).join('')}</div></div>`;
+    const w=$('.mapw');w.scrollLeft=sx;w.scrollTop=sy;
+  }else if(b.grouped){
+    host.innerHTML=secs.map(s=>`<section class="grp" data-sec="${esc(s.id)}">${secHead(s,'grph')}<div class="posts">${l.filter(p=>inSec(p,s)).map(p=>cardHTML(p)).join('')}</div>
+      ${canPost()?`<button class="addc addgrp" data-act="newpost">＋ 新增貼文到「${esc(s.name)}」</button>`:''}</section>`).join('')+(isMod()?'<button class="addc" data-act="addsec" style="margin-top:6px">＋ 新增分組</button>':'')+(l.length?'':blank);
+  }else host.innerHTML=blank+`<div class="posts">${l.map(p=>cardHTML(p)).join('')}</div>`;
+}
+
+/* ---------- modals ---------- */
+function openModal(html,onClose){$('#md').innerHTML=html;$('#ov').hidden=false;openModal.cb=onClose;setTimeout(()=>$('#md').querySelector('input:not([type=checkbox]):not([type=file]),textarea,button')?.focus(),30)}
+function closeModal(){if(!$('#ov2').hidden){$('#ov2').hidden=true;$('#md2').innerHTML='';return}if($('#ov').hidden)return;$('#ov').hidden=true;$('#md').innerHTML='';S.openPost=null;openModal.cb&&openModal.cb();openModal.cb=null}
+function confirmBox(msg,ok,fn,sub){openModal(`<h2>${esc(msg)}</h2><p style="color:var(--mute);margin:0">${esc(sub||'這個動作無法復原。')}</p><div class="mact"><span class="sp"></span><button class="btn" data-act="close">取消</button><button class="btn pri" id="cok">${esc(ok)}</button></div>`);$('#cok').onclick=()=>{closeModal();fn()}}
+const pick=(sel,v)=>$('#md').querySelectorAll(sel+' [data-v]').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));
+const picked=sel=>$('#md').querySelector(sel+' .sel')?.dataset.v;
+const pw=(id,ac,ph)=>`<input type="password" id="${id}" autocomplete="${ac}"${ph?` placeholder="${ph}"`:''}>`;
+
+function loginBox(reg){
+  openModal(`<h2>${reg?'註冊老師帳號':'老師登入'}</h2>${reg?`<p class="hint" style="margin:0 0 4px">${S.needsSetup?'第一個註冊的帳號會成為管理員。':'註冊後需要管理員核准，才能建立牆面。學生不用註冊，直接在牆面發文即可。'}</p><label for="l-n">顯示名稱</label><input type="text" id="l-n" maxlength="40" placeholder="例如：陳老師">`:''}
+  <form id="lf"><label for="l-u">電子郵件</label><input type="email" id="l-u" maxlength="120" autocomplete="email" style="width:100%;font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px"><label for="l-p">密碼</label>${pw('l-p',reg?'new-password':'current-password',reg?'至少 8 個字':'')}
+  <p class="err" id="l-e"></p><div class="mact">${reg?'':'<button type="button" class="btn dan" id="l-f">忘記密碼</button>'}${!reg&&S.settings.allowSignup?'<button type="button" class="btn dan" id="l-r">註冊</button>':''}<span class="sp"></span><button type="button" class="btn" data-act="close">取消</button><button class="btn pri">${reg?'註冊':'登入'}</button></div></form>`);
+  if($('#l-r'))$('#l-r').onclick=()=>loginBox(true);
+  if($('#l-f'))$('#l-f').onclick=async()=>{const em=$('#l-u').value.trim();if(!em){$('#l-e').textContent='請先輸入電子郵件';return}
+    const {error}=await SB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});$('#l-e').textContent=error?errMsg(error.message):'已寄出重設密碼的信，請到信箱點連結。'};
+  $('#lf').onsubmit=async e=>{e.preventDefault();const em=$('#l-u').value.trim(),pwd=$('#l-p').value;
+    if(reg&&pwd.length<8){$('#l-e').textContent='密碼至少 8 個字';return}
+    try{
+      if(reg){const {data,error}=await SB.auth.signUp({email:em,password:pwd,options:{data:{name:$('#l-n').value.trim()},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+        if(!data.session){closeModal();toast('已寄出確認信，請到信箱點連結完成註冊');return}}
+      else{const {error}=await SB.auth.signInWithPassword({email:em,password:pwd});if(error)throw error}
+      await refreshMe();closeModal();
+      toast(isStaff()?(reg?'註冊完成，你是管理員':'歡迎回來，'+S.me.name):(S.me?.role==='pending'?'註冊完成，請等待管理員核准':'已登入'));reload();
+    }catch(err){$('#l-e').textContent=errMsg(err.message)}};
+}
+function newPasswordBox(){
+  openModal(`<h2>設定新密碼</h2><form id="np"><label for="np-p">新密碼</label>${pw('np-p','new-password','至少 8 個字')}<p class="err" id="np-e"></p><div class="mact"><span class="sp"></span><button class="btn pri">儲存新密碼</button></div></form>`);
+  $('#np').onsubmit=async e=>{e.preventDefault();const p=$('#np-p').value;if(p.length<8){$('#np-e').textContent='密碼至少 8 個字';return}
+    const {error}=await SB.auth.updateUser({password:p});if(error){$('#np-e').textContent=errMsg(error.message);return}closeModal();toast('密碼已更新');history.replaceState(null,'',location.pathname);await refreshMe();reload()};
+}
+function accountBox(){
+  openModal(`<h2>帳號設定</h2><p class="hint">電子郵件：${esc(S.me.email||'')}</p><form id="af1"><label for="a-n">顯示名稱</label><div class="cf"><input type="text" id="a-n" maxlength="40" value="${esc(S.me.name)}"><button class="btn">儲存名稱</button></div></form>
+  <form id="af2"><label for="a-o">目前的密碼</label>${pw('a-o','current-password')}<label for="a-p">新密碼</label>${pw('a-p','new-password','至少 8 個字')}<p class="err" id="a-e"></p>
+  <div class="mact"><span class="sp"></span><button type="button" class="btn" data-act="close">關閉</button><button class="btn pri">修改密碼</button></div></form>`);
+  $('#af1').onsubmit=async e=>{e.preventDefault();try{await api('PATCH','/api/me',{name:$('#a-n').value});S.me.name=$('#a-n').value.trim();renderMe();toast('已更新名稱')}catch(err){$('#a-e').textContent=err.message}};
+  $('#af2').onsubmit=async e=>{e.preventDefault();const np=$('#a-p').value;if(np.length<8){$('#a-e').textContent='新密碼至少 8 個字';return}
+    const r1=await SB.auth.signInWithPassword({email:S.me.email,password:$('#a-o').value});if(r1.error){$('#a-e').textContent='目前的密碼不正確';return}
+    const r2=await SB.auth.updateUser({password:np});if(r2.error){$('#a-e').textContent=errMsg(r2.error.message);return}closeModal();toast('密碼已更新')};
+}
+
+let bgUp;
+function boardForm(b,preLayout){
+  bgUp=b?.bgImg||null;const L0=b?.layout||preLayout||'wall';
+  const ck=(id,on,label)=>`<label class="chk"><input type="checkbox" id="${id}"${on?' checked':''}>${label}</label>`;
+  openModal(`<h2>${b?'牆面設定':'建立新牆面'}</h2>
+  <label for="f-t">標題</label><input type="text" id="f-t" maxlength="80" placeholder="例如：期末專題點子" value="${esc(b?.title||'')}">
+  <label for="f-d">說明</label><textarea id="f-d" maxlength="400" placeholder="告訴大家這面牆要做什麼">${esc(b?.desc||'')}</textarea>
+  <h3 class="sec">版面與外觀</h3>
+  <div class="lab">版面</div><div class="opts" id="f-l">${Object.entries(LAYOUTS).map(([k,v])=>`<button type="button" class="opt" data-v="${k}">${licon(k)}${v.name}</button>`).join('')}</div>
+  ${ck('f-g',b?.grouped,'分組顯示（牆面、網格、串流可用）')}
+  <div class="lab">背景</div><div class="sw bgs" id="f-b">${BGS.map(g=>`<button type="button" data-v="${g.id}" style="background:${g.css}" aria-label="${g.name}" title="${g.name}"></button>`).join('')}</div>
+  <div class="mact" style="margin-top:10px"><label class="btn sm">上傳自己的桌布照片<input type="file" id="f-bi" accept="image/*" hidden></label><span id="f-bis" class="hint">${bgUp?'已使用自訂桌布':''}</span><button type="button" class="btn sm dan" id="f-bir"${bgUp?'':' hidden'}>移除桌布</button></div>
+  <div class="row2"><div><label for="f-font">字型</label><select id="f-font">${Object.entries(FONTS).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select></div>
+  <div><label for="f-size">貼文大小</label><select id="f-size">${Object.entries(SIZES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select></div></div>
+  <h3 class="sec">貼文與互動</h3>
+  <div class="lab">互動方式</div><div class="opts" id="f-r">${Object.entries(REACTS).map(([k,v])=>`<button type="button" class="opt" data-v="${k}">${RICON[k]}${v}</button>`).join('')}</div>
+  <div class="row2"><div><label for="f-s">排序</label><select id="f-s"><option value="new">最新的在前面</option><option value="old">最舊的在前面</option><option value="top">得分最高的在前面</option></select></div>
+  <div><label for="f-gm">評分滿分（評分模式）</label><input type="number" id="f-gm" min="1" max="1000" value="${esc(b?.gradeMax||100)}"></div></div>
+  <label for="f-p">發文提示</label><input type="text" id="f-p" maxlength="120" placeholder="例如：分享一個你最喜歡的學習方法" value="${esc(b?.prompt||'')}">
+  ${ck('f-c',b?.comments!==false,'開放留言')}${ck('f-at',b?.attrib!==false,'在貼文上顯示作者名字')}
+  <h3 class="sec">誰可以參與</h3>
+  ${ck('f-gu',b?.guests!==false,'訪客不用登入也能發文、留言')}${ck('f-li',b?.listed!==false,'在首頁公開列出這面牆（關閉後只有知道網址的人能進來）')}
+  ${ck('f-m',b?.moderate,'需要審核：其他人的貼文經你核准後才會顯示')}${ck('f-a',b?.anon!==false,'允許匿名發文和留言')}
+  ${ck('f-fl',b?.filter,'過濾不雅字詞（自動換成＊）')}${ck('f-fz',b?.frozen,'凍結這面牆：所有人都不能新增、修改、互動或留言')}
+  <div class="mact">${b?'<button class="btn dan" id="f-del">刪除</button><button class="btn" id="f-dup">複製一份</button>':''}<span class="sp"></span><button class="btn" data-act="close">取消</button><button class="btn pri" id="f-ok">${b?'儲存':'建立'}</button></div>`);
+  pick('#f-l',L0);pick('#f-b',b?.bg||(preLayout?FMT[preLayout].bg:'cork'));pick('#f-r',b?.react||'like');
+  $('#f-s').value=b?.sort||'new';$('#f-font').value=FONTS[b?.font]?b.font:'sans';$('#f-size').value=SIZES[b?.size]?b.size:'m';
+  $('#f-bi').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#f-bis').textContent='上傳中…';
+    try{const c=await shrink(f,2400);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));const a=await upload(blob,'wallpaper.jpg');bgUp=a.path;$('#f-bis').textContent='已選擇新的桌布，儲存後套用';$('#f-bir').hidden=false}catch(err){$('#f-bis').textContent=err.message||'上傳失敗'}};
+  $('#f-bir').onclick=()=>{bgUp=null;$('#f-bis').textContent='儲存後改回內建背景';$('#f-bir').hidden=true};
+  $('#f-b').addEventListener('click',()=>{if(bgUp){bgUp=null;$('#f-bis').textContent='已改用內建背景';$('#f-bir').hidden=true}});
+  $('#f-ok').onclick=async()=>{
+    const d={title:$('#f-t').value.trim()||'未命名的牆',desc:$('#f-d').value.trim(),layout:picked('#f-l')||'wall',bg:picked('#f-b')||'cork',bgImg:bgUp||null,font:$('#f-font').value,size:$('#f-size').value,
+      sort:$('#f-s').value,react:picked('#f-r')||'like',gradeMax:parseInt($('#f-gm').value)||100,prompt:$('#f-p').value.trim(),
+      grouped:$('#f-g').checked,comments:$('#f-c').checked,attrib:$('#f-at').checked,guests:$('#f-gu').checked,listed:$('#f-li').checked,moderate:$('#f-m').checked,anon:$('#f-a').checked,filter:$('#f-fl').checked,frozen:$('#f-fz').checked};
+    try{if(b){await api('PATCH','/api/boards/'+b.id,d);closeModal();reload()}else{const j=await api('POST','/api/boards',d);closeModal();location.hash='b-'+j.id}}catch(e){toast(e.message)}
+  };
+  if(b){
+    $('#f-del').onclick=()=>confirmBox('要刪除「'+(b.title||'這面牆')+'」嗎？','刪除',async()=>{try{await api('DELETE','/api/boards/'+b.id);toast('已刪除牆面');location.hash=''}catch(e){toast(e.message)}},'牆上的所有貼文和留言都會一起刪除，無法復原。');
+    $('#f-dup').onclick=async()=>{try{const j=await api('POST','/api/boards/'+b.id+'/duplicate');closeModal();toast('已複製，留言和互動不會一起複製');location.hash='b-'+j.id}catch(e){toast(e.message)}};
+  }
+}
+
+let patt=null;
+function postForm(p,preset={}){
+  const b=S.board;if(!b)return;const lay=effLayout(b);
+  patt=p?.att||null;
+  const secs=b.sections||[];const others=S.boards.filter(x=>x.id!==b.id&&(x.mine||S.me?.role==='admin'));
+  const lat=p?.lat??preset.lat,lng=p?.lng??preset.lng;
+  const pollTxt=Array.isArray(p?.poll?.opts)?p.poll.opts.map(o=>o.t).join('\n'):'';
+  openModal(`<h2>${p?'編輯貼文':'新增貼文'}</h2>
+  ${!isStaff()&&!p?`<label for="p-nick">你的暱稱</label><input type="text" id="p-nick" maxlength="30" placeholder="不填會顯示「訪客」" value="${esc(nick())}">`:''}
+  ${lay==='map'?`<p class="hint">位置：${typeof lat==='number'?`緯度 ${lat.toFixed(2)}、經度 ${lng.toFixed(2)}`:'尚未選擇'}${p?' · <button type="button" class="btn sm" id="p-mv">在地圖上重新選位置</button>':''}</p><label for="p-pl">地點名稱</label><input type="text" id="p-pl" maxlength="80" placeholder="例如：台北101" value="${esc(p?.place||'')}">`:''}
+  ${lay==='timeline'?`<label for="p-w">時間標籤</label><input type="text" id="p-w" maxlength="40" placeholder="例如：1949、第 3 週、步驟一" value="${esc(p?.when||'')}">`:''}
+  <label for="p-t">標題</label><input type="text" id="p-t" maxlength="120" value="${esc(p?.title||'')}">
+  <label for="p-b">內容</label><textarea id="p-b" maxlength="4000" placeholder="${esc(b.prompt||'寫點什麼…')}">${esc(p?.body||'')}</textarea>
+  <label for="p-l">連結</label><input type="url" id="p-l" placeholder="https://" value="${esc(p?.link||'')}">
+  <div class="lab">附件</div><div class="att">
+    <label class="btn sm drop" id="p-drop">${ICON.img}上傳照片／影片／PDF<input type="file" id="p-f" accept="image/*,video/mp4,video/webm,video/quicktime,application/pdf" hidden></label>
+    <label class="btn sm">${ICON.cam}拍照<input type="file" id="p-cam" accept="image/*" capture="environment" hidden></label>
+    <button type="button" class="btn sm" id="p-draw">${ICON.brush}手繪</button>
+    <button type="button" class="btn sm" id="p-poll">${ICON.chart}投票</button></div>
+  <p class="hint">也可以直接把照片拖曳或貼上到這個視窗。影片和 PDF 上限 20 MB。</p><div id="p-pv"></div>
+  <div id="p-pollbox"${pollTxt?'':' hidden'}><label for="p-pq">投票問題（選填）</label><input type="text" id="p-pq" maxlength="120" value="${esc(p?.poll?.q||'')}">
+    <label for="p-po">選項（每行一個，2 到 8 個）</label><textarea id="p-po" maxlength="800" style="min-height:90px">${esc(pollTxt)}</textarea></div>
+  <div class="lab">顏色</div><div class="sw" id="p-c">${COLORS.map(([k,v])=>`<button type="button" data-v="${k}" style="background:${v}" aria-label="${k}"></button>`).join('')}</div>
+  ${(lay==='columns'||(b.grouped&&['wall','grid','stream'].includes(lay)))&&secs.length?`<label for="p-s">${lay==='columns'?'欄位':'分組'}</label><select id="p-s">${secs.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select>`:''}
+  ${b.anon!==false?`<label class="chk"><input type="checkbox" id="p-a"${p?.anon?' checked':''}>匿名發文（不顯示名字）</label>`:''}
+  ${isMod()?`<label class="chk"><input type="checkbox" id="p-pin"${p?.pinned?' checked':''}>置頂這則貼文</label>`:''}
+  ${p&&isMod()&&others.length?`<div class="row2" style="align-items:end"><div><label for="p-to">移到其他牆</label><select id="p-to"><option value="">（不移動）</option>${others.map(x=>`<option value="${esc(x.id)}">${esc(x.title||'未命名的牆')}</option>`).join('')}</select></div><p class="hint">移動後，原本的留言會被刪除。</p></div>`:''}
+  ${!p&&b.moderate&&!isMod()?'<p class="hint">這面牆需要版主審核，核准後其他人才看得到你的貼文。</p>':''}
+  <div class="mact">${p?'<button class="btn dan" id="p-del">刪除</button>':''}<span class="sp"></span><button class="btn" data-act="close">取消</button><button class="btn pri" id="p-ok">${p?'儲存':'發佈'}</button></div>`);
+  pick('#p-c',p?.color||preset.color||'white');
+  if($('#p-s'))$('#p-s').value=secs.some(s=>s.id===(p?.section||preset.section))?(p?.section||preset.section):secs[0].id;
+  showPv();
+  $('#p-f').onchange=e=>e.target.files[0]&&takeFile(e.target.files[0]);
+  $('#p-cam').onchange=e=>e.target.files[0]&&takeFile(e.target.files[0]);
+  const md=$('#md');md.ondragover=e=>{e.preventDefault();$('#p-drop')?.classList.add('over')};md.ondragleave=e=>{if(!md.contains(e.relatedTarget))$('#p-drop')?.classList.remove('over')};
+  md.ondrop=e=>{e.preventDefault();$('#p-drop')?.classList.remove('over');const f=e.dataTransfer?.files?.[0];f&&takeFile(f)};
+  md.onpaste=e=>{const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();takeFile(f)}};
+  $('#p-draw').onclick=()=>openDraw();
+  $('#p-poll').onclick=()=>{const bx=$('#p-pollbox');bx.hidden=!bx.hidden;if(!bx.hidden)$('#p-po').focus()};
+  if($('#p-mv'))$('#p-mv').onclick=()=>{closeModal();S.placing={move:p.id};renderPosts();toast('點地圖上的新位置')};
+  $('#p-ok').onclick=async()=>{
+    if(patt==='busy'){toast('附件還在上傳中…');return}
+    const d={title:$('#p-t').value.trim(),body:$('#p-b').value.trim(),link:$('#p-l').value.trim(),color:picked('#p-c')||'white',att:patt||null};
+    if($('#p-pl'))d.place=$('#p-pl').value.trim();
+    if($('#p-w'))d.when=$('#p-w').value.trim();
+    if($('#p-s'))d.section=$('#p-s').value;
+    const pbx=$('#p-pollbox');const lines=pbx&&!pbx.hidden?$('#p-po').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,8):[];
+    if(lines.length===1){toast('投票至少要兩個選項');return}
+    const oldOpts=p?.poll?.opts||[];d.poll=lines.length>=2?{q:$('#p-pq').value.trim(),opts:lines.map((t,i)=>({id:(oldOpts.find(o=>o.t===t)?.id)||('o'+i+Math.random().toString(36).slice(2,6)),t}))}:null;
+    if($('#p-pin'))d.pinned=$('#p-pin').checked;
+    if($('#p-a'))d.anon=$('#p-a').checked;
+    if(!d.title&&!d.body&&!d.link&&!d.att&&!d.poll){toast('請至少輸入一些內容');return}
+    const to=$('#p-to')?.value;if(to)d.moveTo=to;
+    try{
+      if(p){await api('PATCH','/api/posts/'+p.id,d);closeModal();if(to)toast('已移到另一面牆');reload();return}
+      if($('#p-nick')){d.nick=$('#p-nick').value.trim();setNick(d.nick)}
+      if(lay==='canvas'){const w=$('.cvwrap');d.x=Math.round((w?.scrollLeft||0)+40+Math.random()*160);d.y=Math.round((w?.scrollTop||0)+30+Math.random()*120)}
+      if(lay==='timeline')d.order=typeof preset.order==='number'?preset.order:Date.now();
+      if(lay==='map'){if(typeof lat!=='number'){toast('請先在地圖上選位置');return}d.lat=lat;d.lng=lng}
+      const j=await api('POST','/api/boards/'+b.id+'/posts',d);closeModal();if(j.status==='pending')toast('已送出，等待版主審核');reload();
+    }catch(e){toast(e.message)}
+  };
+  if(p)$('#p-del').onclick=()=>confirmBox('要刪除這則貼文嗎？','刪除',()=>act(()=>api('DELETE','/api/posts/'+p.id),'已刪除'));
+}
+function showPv(){const el=$('#p-pv');if(!el)return;
+  if(patt==='busy'){el.innerHTML='<p class="hint">上傳中…</p>';return}
+  const m=patt?mediaOf({att:patt}):null;
+  el.innerHTML=m?`<div class="pv">${m.k==='image'?`<img src="${esc(m.src)}" alt="">`:m.k==='video'?`<video src="${esc(m.src)}" controls preload="metadata"></video>`:`<div class="fileline">${esc(m.name)}</div>`}<button class="btn sm" type="button" id="p-rm">移除</button></div>`:'';
+  if($('#p-rm'))$('#p-rm').onclick=()=>{patt=null;showPv()}}
+function shrink(file,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();
+  im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c)};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('這種照片格式無法讀取，請改用 JPG 或 PNG'))};im.src=u})}
+async function takeFile(file){
+  const t=file.type||'';const isImg=/^image\//.test(t)&&!/svg/.test(t),isVid=/^video\/(mp4|webm|quicktime)$/.test(t),isPdf=t==='application/pdf';
+  if(!isImg&&!isVid&&!isPdf){toast('只支援照片、MP4/WebM/MOV 影片和 PDF');return}
+  if((isVid||isPdf)&&file.size>20*1024*1024){toast('檔案超過 20 MB');return}
+  patt='busy';showPv();
+  try{
+    if(isImg){const c=await shrink(file,1280);const png=t==='image/png'||t==='image/gif';const blob=await new Promise(r=>c.toBlob(r,png?'image/png':'image/jpeg',.85));const a=await upload(blob,png?'photo.png':'photo.jpg');patt={k:'image',path:a.path}}
+    else{const a=await upload(file);patt={k:a.kind,path:a.path,name:a.name||file.name}}
+  }catch(e){patt=null;toast(e.message||'上傳失敗，請再試一次')}
+  showPv();
+}
+
+/* ---------- drawing ---------- */
+function openDraw(){
+  const md=$('#md2');const cols=['#1d1b26','#e8452c','#f0a400','#1f9d55','#3d6bff','#8a4bd6','#ffffff'];
+  md.innerHTML=`<h2>手繪</h2><div class="draw"><div class="dtools"><div class="sw" id="d-c">${cols.map((c,i)=>`<button type="button" data-v="${c}" style="background:${c}" aria-label="${i===6?'橡皮擦':'顏色'}"${i===0?' class="sel"':''}></button>`).join('')}</div>
+    <div class="dsz" id="d-s">${[3,8,18].map((s,i)=>`<button type="button" data-v="${s}"${i===1?' class="sel"':''} aria-label="筆刷 ${s}"><i style="width:${s/1.5+3}px;height:${s/1.5+3}px"></i></button>`).join('')}</div>
+    <span class="sp"></span><button type="button" class="btn sm" id="d-u">復原</button><button type="button" class="btn sm" id="d-x">清除</button></div>
+    <canvas id="d-cv" width="1200" height="750"></canvas></div>
+    <div class="mact"><span class="sp"></span><button class="btn" id="d-cancel">取消</button><button class="btn pri" id="d-ok">加到貼文</button></div>`;
+  $('#ov2').hidden=false;
+  const cv=$('#d-cv'),x=cv.getContext('2d');let strokes=[],cur=null,col='#1d1b26',sz=8;
+  const redraw=()=>{x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.lineCap='round';x.lineJoin='round';
+    for(const s of strokes){x.strokeStyle=s.c;x.lineWidth=s.w;x.beginPath();s.p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));if(s.p.length===1)x.lineTo(s.p[0][0]+.1,s.p[0][1]);x.stroke()}};
+  redraw();
+  const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);cur={c:col,w:sz*(cv.width/cv.getBoundingClientRect().width)*(col==='#ffffff'?2:1),p:[pt(e)]};strokes.push(cur);redraw()};
+  cv.onpointermove=e=>{if(!cur)return;cur.p.push(pt(e));redraw()};
+  cv.onpointerup=cv.onpointercancel=()=>{cur=null};
+  md.querySelectorAll('#d-c [data-v]').forEach(bn=>bn.onclick=()=>{col=bn.dataset.v;md.querySelectorAll('#d-c [data-v]').forEach(o=>o.classList.toggle('sel',o===bn))});
+  md.querySelectorAll('#d-s [data-v]').forEach(bn=>bn.onclick=()=>{sz=+bn.dataset.v;md.querySelectorAll('#d-s [data-v]').forEach(o=>o.classList.toggle('sel',o===bn))});
+  $('#d-u').onclick=()=>{strokes.pop();redraw()};$('#d-x').onclick=()=>{strokes=[];redraw()};
+  $('#d-cancel').onclick=()=>{$('#ov2').hidden=true;md.innerHTML=''};
+  $('#d-ok').onclick=()=>{if(!strokes.length){toast('先畫點東西吧');return}cv.toBlob(bl=>{$('#ov2').hidden=true;md.innerHTML='';if(bl)takeFile(new File([bl],'drawing.png',{type:'image/png'}))},'image/png')};
+}
+
+/* ---------- detail ---------- */
+function openPost(id){
+  const b=S.board;S.openPost=id;
+  openModal(`<div class="det"><div style="display:flex;justify-content:flex-end;margin:-8px -8px 6px"><button class="ib" data-act="close" aria-label="關閉">${ICON.x}</button></div><div id="det-card"></div><div id="det-grade"></div>
+  ${b?.comments!==false?`<div class="lab">留言</div><div class="coms" id="det-com"></div>
+  ${canPost()?`<form class="cf" id="cf">${isStaff()?'':`<input type="text" id="c-nick" maxlength="30" placeholder="你的暱稱（選填）" value="${esc(nick())}" style="flex:1 1 100%">`}<input type="text" id="cin" maxlength="500" placeholder="寫下留言…" aria-label="留言內容"><button class="btn pri">送出</button>${b?.anon!==false?'<label class="chk"><input type="checkbox" id="c-a">匿名留言</label>':''}</form>`:''}`:''}</div>`);
+  renderDetail();
+  const f=$('#cf');if(f)f.onsubmit=async e=>{e.preventDefault();const t=$('#cin').value.trim();if(!t)return;const nk=$('#c-nick')?.value.trim();if(nk!==undefined)setNick(nk);
+    if(await act(()=>api('POST','/api/posts/'+id+'/comments',{text:t,anon:!!$('#c-a')?.checked,nick:nk})))$('#cin').value=''};
+}
+function renderDetail(){
+  if(!S.openPost||!$('#det-card'))return;const p=S.posts.find(x=>x.id===S.openPost);const b=S.board;
+  if(!p){closeModal();return}
+  $('#det-card').innerHTML=cardHTML(p,true);
+  const gEl=$('#det-grade');
+  if(b?.react==='grade'&&isMod()&&!b.frozen&&p.status==='live'){if(!gEl.dataset.on){gEl.dataset.on=1;const gm=+(b.gradeMax||100);gEl.innerHTML=`<div class="grade"><label for="g-in" style="margin:0">給分（滿分 ${gm}）</label><input type="number" id="g-in" min="0" max="${gm}" value="${typeof p.grade==='number'?esc(p.grade):''}"><button class="btn sm pri" id="g-ok">儲存分數</button></div>`;
+      $('#g-ok').onclick=()=>{const v=$('#g-in').value.trim();act(()=>api('PATCH','/api/posts/'+p.id,{grade:v===''?null:Number(v)}),v===''?'已清除分數':'已儲存分數')}}}
+  else gEl.innerHTML='';
+  const dc=$('#det-com');
+  if(dc){const cs=S.comments.filter(c=>c.post===p.id);
+    dc.innerHTML=cs.length?cs.map(c=>`<div class="com" data-cid="${esc(c.id)}"><small>${esc(c.who||'匿名')} · ${ago(c.at)}</small><div>${esc(c.text)}</div>${c.mine||isMod()?`<button class="ib" data-act="delcom" aria-label="刪除留言">${ICON.x}</button>`:''}</div>`).join(''):'<p style="color:var(--mute);margin:0">還沒有留言。</p>'}
+}
+
+/* ---------- slideshow ---------- */
+function openSS(){const l=visiblePosts().filter(p=>p.status==='live');if(!l.length){toast('還沒有貼文可以播放');return}S.ss=0;$('#ss').hidden=false;renderSS();try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}}
+function closeSS(){if(S.ss===null)return;S.ss=null;$('#ss').hidden=true;$('#ss').innerHTML='';try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
+function renderSS(){if(S.ss===null)return;const b=S.board;const l=visiblePosts().filter(p=>p.status==='live');if(!l.length){closeSS();return}
+  S.ss=Math.max(0,Math.min(l.length-1,S.ss));const p=l[S.ss];
+  $('#ss').innerHTML=`<div class="ssh"><b style="font-size:18px">${esc(b?.title||'')}</b><span class="sp"></span><span>${S.ss+1} / ${l.length}</span><button class="btn sm" data-act="ssclose">結束播放</button></div>
+  <div class="ssb" style="font-family:${(FONTS[b?.font]||FONTS.sans).css}">${p.when?`<div style="font-size:24px;font-weight:700;margin-bottom:10px">${esc(p.when)}</div>`:''}${p.place?`<div style="font-size:20px;margin-bottom:10px">${esc(p.place)}</div>`:''}${cardHTML(p,true)}</div>
+  <div class="ssf"><button class="btn" data-act="ssgo" data-d="-1"${S.ss?'':' disabled'}>${ICON.left}上一則</button><button class="btn" data-act="ssgo" data-d="1"${S.ss<l.length-1?'':' disabled'}>下一則${ICON.right}</button></div>`;
+}
+/* QR code: draw with the bundled qrcode-generator (MIT) onto a canvas, with the board title under it */
+function qrCanvas(text,title){
+  const q=qrcode(0,'M');q.addData(text);q.make();
+  const n=q.getModuleCount(),cell=12,m=4*cell,W=n*cell+m*2,th=title?70:0;
+  const c=document.createElement('canvas');c.width=W;c.height=W+th;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(m+k*cell,m+r*cell,cell,cell);
+  if(title){x.fillStyle='#1d1b26';x.font='700 30px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';x.textAlign='center';x.textBaseline='middle';
+    let t=[...title];let s=t.join('');while(x.measureText(s).width>W-40&&t.length>1){t.pop();s=t.join('')+'…'}x.fillText(s,W/2,W+th/2-14)}
+  return c;
+}
+function qrShow(src,title,url){
+  const md=$('#md2');md.innerHTML=`<div style="text-align:center"><h2 id="qz-t"></h2><img src="${esc(src)}" alt="QR Code" style="width:min(70vh,100%);image-rendering:pixelated;border-radius:12px;border:1px solid var(--line)"><p class="hint" id="qz-u" style="overflow-wrap:anywhere"></p><div class="mact" style="justify-content:center"><button class="btn pri" id="qz-x">關閉</button></div></div>`;
+  $('#qz-t').textContent=title;$('#qz-u').textContent=url;$('#ov2').hidden=false;$('#qz-x').onclick=()=>{$('#ov2').hidden=true;md.innerHTML=''};
+}
+function shareBox(){
+  const b=S.board;if(!b)return;const url=location.origin+location.pathname+'#b-'+b.id;
+  const txt=[b.title,b.desc,''].concat(visiblePosts().filter(p=>p.status==='live').map(p=>[(p.when?'['+p.when+'] ':'')+'• '+(p.title||''),p.place,p.body,safeLink(p.link)].filter(Boolean).join('\n'))).join('\n\n');
+  let cv=null;try{cv=qrCanvas(url,b.title||S.settings.siteName)}catch(e){}
+  openModal(`<h2>分享這面牆</h2><p style="margin:0 0 10px">${b.guests!==false?'掃描 QR Code 或打開網址就能直接看和發文，不用登入。':'掃描 QR Code 或打開網址就能看。這面牆只開放登入的帳號發文。'}</p>
+  ${cv?`<div style="text-align:center"><img id="sh-qr" alt="這面牆的 QR Code" style="width:240px;max-width:100%;border:1px solid var(--line);border-radius:12px"></div>
+  <div class="mact" style="justify-content:center;margin-top:10px"><button class="btn" id="sh-big">放大顯示（投影用）</button><a class="btn" id="sh-dl">下載 QR Code 圖片</a></div>`:''}
+  <div class="lab">網址</div><div class="cf"><input type="text" id="sh-u" readonly value="${esc(url)}"><button class="btn pri" id="sh-cu">複製網址</button></div>
+  <div class="lab">把牆上的內容複製成文字</div><textarea class="copyta" id="sh-t" readonly>${esc(txt)}</textarea>
+  <div class="mact"><span class="sp"></span><button class="btn" data-act="close">關閉</button><button class="btn" id="sh-c">複製文字</button></div>`);
+  const cp=async(v,el)=>{try{await navigator.clipboard.writeText(v);toast('已複製')}catch(e){el.select();toast('請按 Ctrl/⌘ + C 複製')}};
+  $('#sh-cu').onclick=()=>cp(url,$('#sh-u'));$('#sh-c').onclick=()=>cp(txt,$('#sh-t'));
+  if(cv){const src=cv.toDataURL('image/png');$('#sh-qr').src=src;$('#sh-big').onclick=()=>qrShow(src,b.title||S.settings.siteName,url);
+    const dl=$('#sh-dl');dl.href=src;dl.download=(b.title||'牆面').replace(/[\\/:*?"<>|]/g,'')+'-QRCode.png'}
+}
+async function tlMove(id,d){
+  const live=visiblePosts().filter(p=>p.status==='live');const i=live.findIndex(p=>p.id===id),j=i+d;if(i<0||j<0||j>=live.length)return;
+  const a=live[i],c=live[j];let ka=tkey(a),kc=tkey(c);if(ka===kc)kc+=d;
+  await act(async()=>{await api('PATCH','/api/posts/'+a.id,{order:kc});await api('PATCH','/api/posts/'+c.id,{order:ka})});
+}
+
+/* ---------- admin ---------- */
+const fmtBytes=n=>n>1e9?(n/1e9).toFixed(1)+' GB':n>1e6?(n/1e6).toFixed(1)+' MB':Math.round(n/1e3)+' KB';
+async function renderAdmin(){
+  const A=$('#admin');
+  if(!S.me||S.me.role!=='admin'){A.innerHTML=`<h1>後台管理</h1><p>只有管理員可以進入後台。</p>${S.me?'':'<button class="btn pri" data-act="login">登入</button>'}`;return}
+  const tabs=[['overview','總覽'],['users','帳號'],['boards','牆面'],['pending','待審核'],['settings','網站設定']];
+  const T=S.adminTab;
+  const head=`<h1>後台管理</h1><nav class="atabs">${tabs.map(([k,v])=>`<a href="#admin" data-act="atab" data-v="${k}"${T===k?' class="sel"':''}>${v}</a>`).join('')}</nav>`;
+  const keep=A.querySelector('#au-u')?{u:$('#au-u').value,n:$('#au-n').value,p:$('#au-p').value}:null;
+  try{
+    if(T==='overview'){const o=await api('GET','/api/admin/overview');
+      A.innerHTML=head+`<div class="stats">${[['帳號',o.users],['待核准帳號',o.waiting],['牆面',o.boards],['貼文',o.posts],['待審核貼文',o.pending],['留言',o.comments],['上傳檔案',o.files+' 個']].map(([k,v])=>`<div class="stat"><b>${esc(v)}</b><span>${k}</span></div>`).join('')}<div class="stat"><b>${fmtBytes(o.bytes)}</b><span>檔案空間（免費 1 GB）</span></div></div>
+      <div class="form"><h2>快速操作</h2><div class="mact" style="margin-top:6px"><button class="btn" data-act="atab" data-v="users">核准老師帳號（${esc(o.waiting)}）</button><button class="btn" data-act="atab" data-v="pending">審核貼文（${esc(o.pending)}）</button><a class="btn" href="#">回到首頁</a></div></div>`}
+    else if(T==='users'){const {users}=await api('GET','/api/admin/users');const RN={pending:'待核准',teacher:'老師',admin:'管理員'};
+      A.innerHTML=head+`<div class="form"><h2>怎麼新增老師帳號？</h2><p class="hint" style="margin:0">請老師打開網站，按右上角「老師登入」→「註冊」。註冊完會出現在下面，把身分改成「老師」就能建立牆面。學生不用註冊。忘記密碼的人可以在登入畫面按「忘記密碼」自己重設。</p></div>
+        <table class="tbl stack"><thead><tr><th>名稱</th><th>電子郵件</th><th>身分</th><th>狀態</th><th class="n">牆面</th><th>註冊日期</th><th>操作</th></tr></thead><tbody>
+        ${users.map(u=>`<tr data-uid="${esc(u.id)}"><td data-l="名稱">${esc(u.name)}${u.id===S.me.id?'（你）':''}</td><td data-l="電子郵件">${esc(u.email||'')}</td>
+          <td data-l="身分"><select data-act-change="role" aria-label="身分">${Object.entries(RN).map(([k,v])=>`<option value="${k}"${u.role===k?' selected':''}>${v}</option>`).join('')}</select></td>
+          <td data-l="狀態"><span class="pill ${u.disabled?'off':u.role==='pending'?'':'on'}">${u.disabled?'已停用':u.role==='pending'?'等待核准':'正常'}</span></td><td class="n" data-l="牆面">${esc(u.boards)}</td><td data-l="註冊日期">${new Date(u.created).toLocaleDateString('zh-TW')}</td>
+          <td data-l="操作"><div class="acts">${u.role==='pending'&&!u.disabled?'<button class="btn sm pri" data-act="uapprove">核准為老師</button>':''}${u.id===S.me.id?'':`<button class="btn sm" data-act="utoggle" data-v="${u.disabled?0:1}">${u.disabled?'啟用':'停用'}</button>`}</div></td></tr>`).join('')}</tbody></table>`;}
+    else if(T==='boards'){const {boards}=await api('GET','/api/boards');
+      A.innerHTML=head+`<table class="tbl stack"><thead><tr><th>牆面</th><th>版面</th><th>擁有者</th><th class="n">貼文</th><th class="n">待審核</th><th>狀態</th><th>操作</th></tr></thead><tbody>
+        ${boards.map(b=>`<tr data-bid="${esc(b.id)}"><td data-l="牆面"><a href="#b-${esc(b.id)}">${esc(b.title||'未命名的牆')}</a></td><td data-l="版面">${esc(LAYOUTS[effLayout(b)].name)}</td><td data-l="擁有者">${esc(b.ownerName||'—')}</td>
+          <td class="n" data-l="貼文">${esc(b.posts)}</td><td class="n" data-l="待審核">${esc(b.pending)}</td>
+          <td data-l="狀態">${b.frozen?'<span class="pill off">已凍結</span> ':''}${b.listed?'<span class="pill on">公開列出</span>':'<span class="pill">不列出</span>'}</td>
+          <td data-l="操作"><div class="acts"><button class="btn sm" data-act="bfreeze" data-v="${b.frozen?0:1}">${b.frozen?'解除凍結':'凍結'}</button><button class="btn sm" data-act="blist" data-v="${b.listed?0:1}">${b.listed?'不列出':'公開列出'}</button><button class="btn sm dan" data-act="bdel">刪除</button></div></td></tr>`).join('')||'<tr><td colspan="7">還沒有牆面。</td></tr>'}</tbody></table>`;}
+    else if(T==='pending'){const {posts}=await api('GET','/api/admin/pending');
+      A.innerHTML=head+(posts.length?`<div class="pq">${posts.map(p=>`<div class="pqi" data-pid="${esc(p.id)}"><div style="display:flex;gap:12px;align-items:center;min-width:0">${p.att?.k==='image'&&okUp(p.att.path)?`<img src="${esc(fileUrl(p.att.path))}" alt="">`:''}<div style="min-width:0"><b>${esc(p.title||'（沒有標題）')}</b><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc((p.body||'').slice(0,240))}</div>
+        <small>${esc(p.who||'訪客')} · ${ago(p.createdAt)} · <a href="#b-${esc(p.board)}">${esc(p.boardTitle||'牆面')}</a></small></div></div><div class="acts" style="display:flex;gap:6px"><button class="btn sm" data-act="arej">拒絕</button><button class="btn sm pri" data-act="aok">核准</button></div></div>`).join('')}</div>`:'<p class="empty">沒有待審核的貼文。</p>');}
+    else{const o=await api('GET','/api/admin/overview');
+      A.innerHTML=head+`<form class="form" id="asf"><h2>網站設定</h2><label for="as-n">網站名稱</label><input type="text" id="as-n" maxlength="40" value="${esc(o.settings.siteName)}">
+        <label class="chk"><input type="checkbox" id="as-r"${o.settings.allowSignup?' checked':''}>在登入畫面顯示「註冊」按鈕（新註冊的帳號仍要你核准）</label><div class="mact"><button class="btn pri">儲存設定</button></div></form>
+        <div class="form"><h2>清理檔案</h2><p class="hint" style="margin:0 0 10px">刪除超過一天、已經沒有任何貼文或牆面在使用的上傳檔案。目前共 ${esc(o.files)} 個檔案，佔用 ${fmtBytes(o.bytes)}。</p><button class="btn" data-act="cleanup">清理沒用到的檔案</button></div>`;
+      $('#asf').onsubmit=async e=>{e.preventDefault();try{const j=await api('PATCH','/api/admin/settings',{siteName:$('#as-n').value,allowSignup:$('#as-r').checked});S.settings=j.settings;renderMe();toast('已儲存設定')}catch(err){toast(err.message)}};}
+  }catch(e){A.innerHTML=head+`<p class="empty">${esc(e.message)}</p>`}
+}
+
+/* ---------- events ---------- */
+let justDragged=false;
+document.addEventListener('click',e=>{
+  const dd=$('#dd');if(dd&&!e.target.closest('.umenu'))dd.hidden=true;
+  if(e.target===$('#ov')||e.target===$('#ov2')){closeModal();return}
+  const ch=e.target.closest('#md .opts [data-v],#md .sw [data-v]');
+  if(ch){ch.parentElement.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('sel',x===ch));return}
+  const b=S.board;
+  const mapEl=e.target.closest('.map');
+  if(mapEl&&S.placing&&!e.target.closest('.mpin')){const r=mapEl.getBoundingClientRect();
+    const lng=Math.max(-180,Math.min(180,(e.clientX-r.left)/r.width*360-180)),lat=Math.max(-60,Math.min(85,85-(e.clientY-r.top)/r.height*145));
+    const pl=S.placing;S.placing=null;renderPosts();
+    if(pl.move)act(()=>api('PATCH','/api/posts/'+pl.move,{lat,lng}),'已更新位置');else postForm(null,{lat,lng});return}
+  const a=e.target.closest('[data-act]');const card=e.target.closest('.card');const pid=a?.dataset.id||card?.dataset.id;const p=pid&&S.posts.find(x=>x.id===pid);
+  if(!a){if(card&&p&&p.status==='live'&&!e.target.closest('a,video,#md,.ss')&&!justDragged){if(b?.comments!==false)openPost(pid);else if(canEdit(p))postForm(p)}return}
+  const act_=a.dataset.act;
+  switch(act_){
+    case'close':closeModal();break;
+    case'umenu':{const d=$('#dd');d.hidden=!d.hidden;break}
+    case'login':loginBox(false);break;
+    case'register':loginBox(true);break;
+    case'account':$('#dd').hidden=true;accountBox();break;
+    case'logout':SB.auth.signOut().finally(()=>{S.me=null;renderMe();toast('已登出');if(S.view==='admin')location.hash='';reload()});break;
+    case'newboard':isStaff()?boardForm(null,a.dataset.layout):S.me?toast('你的帳號還在等待管理員核准'):loginBox(false);break;
+    case'settings':b&&boardForm(b);break;
+    case'share':shareBox();break;
+    case'slides':openSS();break;
+    case'ssclose':closeSS();break;
+    case'ssgo':S.ss+=+a.dataset.d;renderSS();break;
+    case'newpost':if(!canPost())return;if(effLayout(b)==='map'){S.placing={};renderPosts();toast('點地圖選擇這則貼文的位置');return}postForm(null,{section:a.closest('[data-sec]')?.dataset.sec});break;
+    case'cancelplace':S.placing=null;renderPosts();break;
+    case'zoom':S.zoom=Math.max(1,Math.min(4,S.zoom+(+a.dataset.d)));renderPosts();break;
+    case'pin':if(p){b?.comments!==false?openPost(pid):canEdit(p)&&postForm(p)}break;
+    case'tlins':{const live=visiblePosts().filter(x=>x.status==='live');const i=+a.dataset.i;const prev=live[i-1],next=live[i];
+      postForm(null,{order:prev&&next?(tkey(prev)+tkey(next))/2:prev?tkey(prev)+60000:next?tkey(next)-60000:Date.now()});break}
+    case'tlmove':tlMove(pid,+a.dataset.d);break;
+    case'edit':if(p){closeModal();postForm(p)}break;
+    case'open':if(p)openPost(pid);break;
+    case'react':if(p&&canInteract())act(()=>api('POST','/api/posts/'+pid+'/react',{kind:a.dataset.k,value:a.dataset.v}));break;
+    case'approve':act(()=>api('POST','/api/posts/'+pid+'/approve'),'已核准，所有人都看得到了');break;
+    case'reject':confirmBox(isMod()?'要拒絕這則貼文嗎？':'要撤回這則貼文嗎？',isMod()?'拒絕':'撤回',()=>act(()=>api('DELETE','/api/posts/'+pid),isMod()?'已拒絕':'已撤回'),'貼文會被刪除。');break;
+    case'delcom':act(()=>api('DELETE','/api/comments/'+a.closest('.com').dataset.cid));break;
+    case'addsec':if(isMod())act(()=>api('PATCH','/api/boards/'+b.id,{sections:[...(b.sections||[]),{id:'s'+Math.random().toString(36).slice(2,9),name:'新分組'}]}));break;
+    case'delsec':if(isMod()){const sid=a.dataset.sec;const s=b.sections.find(x=>x.id===sid);confirmBox('要刪除「'+(s?.name||'')+'」嗎？','刪除',()=>act(()=>api('PATCH','/api/boards/'+b.id,{sections:b.sections.filter(x=>x.id!==sid)})),'裡面的貼文會移到第一個分組。')}break;
+    case'atab':e.preventDefault();S.adminTab=a.dataset.v;renderAdmin();break;
+    case'uapprove':{const uid=a.closest('tr').dataset.uid;api('PATCH','/api/admin/users/'+uid,{role:'teacher'}).then(()=>{toast('已核准，對方重新整理後就能建立牆面');renderAdmin()},err=>toast(err.message));break}
+    case'utoggle':{const uid=a.closest('tr').dataset.uid;api('PATCH','/api/admin/users/'+uid,{disabled:a.dataset.v==='1'}).then(()=>{toast(a.dataset.v==='1'?'已停用帳號':'已啟用帳號');renderAdmin()},err=>toast(err.message));break}
+    case'bfreeze':case'blist':{const bid=a.closest('tr').dataset.bid;api('PATCH','/api/boards/'+bid,act_==='bfreeze'?{frozen:a.dataset.v==='1'}:{listed:a.dataset.v==='1'}).then(()=>renderAdmin(),err=>toast(err.message));break}
+    case'bdel':{const bid=a.closest('tr').dataset.bid;confirmBox('要刪除這面牆嗎？','刪除',()=>api('DELETE','/api/boards/'+bid).then(()=>{toast('已刪除牆面');renderAdmin()},err=>toast(err.message)),'牆上的所有貼文和留言都會一起刪除。');break}
+    case'aok':api('POST','/api/posts/'+a.closest('.pqi').dataset.pid+'/approve').then(()=>{toast('已核准');renderAdmin()},err=>toast(err.message));break;
+    case'arej':api('DELETE','/api/posts/'+a.closest('.pqi').dataset.pid).then(()=>{toast('已拒絕');renderAdmin()},err=>toast(err.message));break;
+    case'cleanup':api('POST','/api/admin/cleanup').then(j=>{toast(`已刪除 ${j.removed} 個沒用到的檔案`);renderAdmin()},err=>toast(err.message));break;
+  }
+});
+document.addEventListener('change',e=>{
+  const rs=e.target.closest('[data-act-change=role]');
+  if(rs){const uid=rs.closest('tr').dataset.uid;api('PATCH','/api/admin/users/'+uid,{role:rs.value}).then(()=>toast('已更新身分'),err=>{toast(err.message);renderAdmin()});return}
+  const i=e.target.closest('.colh input,.grph input');const b=S.board;if(!i||!b||!isMod())return;
+  act(()=>api('PATCH','/api/boards/'+b.id,{sections:b.sections.map(s=>s.id===i.dataset.sec?{...s,name:i.value.trim()||'未命名'}:s)}));
+});
+document.addEventListener('keydown',e=>{
+  if(S.ss!==null){if(e.key==='Escape')closeSS();else if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();S.ss++;renderSS()}else if(e.key==='ArrowLeft'){S.ss--;renderSS()}return}
+  if(e.key==='Escape'){if(S.placing){S.placing=null;renderPosts()}else closeModal()}});
+$('#q').addEventListener('input',e=>{S.q=e.target.value;renderPosts()});
+document.addEventListener('dragstart',e=>{const c=e.target.closest?.('.L-columns .card:not(.pend)');if(c){e.dataTransfer.setData('text/x-post',c.dataset.id);e.dataTransfer.effectAllowed='move'}});
+document.addEventListener('dragover',e=>{const col=e.target.closest?.('.col');if(col&&[...(e.dataTransfer?.types||[])].includes('text/x-post')){e.preventDefault();document.querySelectorAll('.col.over').forEach(x=>x!==col&&x.classList.remove('over'));col.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const col=e.target.closest?.('.col');if(col&&!col.contains(e.relatedTarget))col.classList.remove('over')});
+document.addEventListener('drop',e=>{const col=e.target.closest?.('.col');if(!col)return;const id=e.dataTransfer.getData('text/x-post');if(!id)return;e.preventDefault();col.classList.remove('over');
+  const p=S.posts.find(x=>x.id===id);if(p&&p.section!==col.dataset.sec&&canEdit(p))act(()=>api('PATCH','/api/posts/'+id,{section:col.dataset.sec}))});
+let dg=null;
+document.addEventListener('pointerdown',e=>{
+  const c=e.target.closest('.L-canvas .posts .card:not(.pend)');if(!c||e.target.closest('button,a,video')||e.button>0)return;
+  const p=S.posts.find(x=>x.id===c.dataset.id);if(!p||!canEdit(p))return;
+  dg={c,id:c.dataset.id,sx:e.clientX,sy:e.clientY,ox:c.offsetLeft,oy:c.offsetTop,moved:false};c.setPointerCapture(e.pointerId);S.dragging=true;
+});
+document.addEventListener('pointermove',e=>{if(!dg)return;const dx=e.clientX-dg.sx,dy=e.clientY-dg.sy;
+  if(!dg.moved&&Math.hypot(dx,dy)<5)return;dg.moved=true;dg.c.classList.add('drag');
+  dg.c.style.left=Math.max(0,Math.min(2400-dg.c.offsetWidth,dg.ox+dx))+'px';dg.c.style.top=Math.max(0,Math.min(1500,dg.oy+dy))+'px'});
+document.addEventListener('pointerup',async()=>{if(!dg)return;const d=dg;dg=null;d.c.classList.remove('drag');S.dragging=false;
+  if(d.moved){justDragged=true;setTimeout(()=>justDragged=false,50);await act(()=>api('PATCH','/api/posts/'+d.id,{x:parseInt(d.c.style.left),y:parseInt(d.c.style.top)}))}
+  if(S.pendingRender){S.pendingRender=false;renderPosts()}});
+document.addEventListener('pointercancel',()=>{if(dg){dg=null;S.dragging=false;renderPosts()}});
+window.addEventListener('hashchange',route);
+
+/* ---------- start ---------- */
+(async()=>{
+  if(SB){
+    SB.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY')setTimeout(newPasswordBox,50);else if(ev==='SIGNED_IN'||ev==='SIGNED_OUT')setTimeout(async()=>{await refreshMe();reload()},0)});
+    await refreshMe();
+  }else renderMe();
+  S.view=null;route();
+})();
+}
+
+</script>
+</body>
+</html>
