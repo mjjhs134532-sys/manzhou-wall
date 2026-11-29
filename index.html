@@ -289,6 +289,14 @@ a{color:inherit}
 @media print{.bar,#tools,.fab,.note,.mapbar,.addc,.newcol,.addgrp,.tlgap,.mv,.toast,.ov,.ss{display:none!important}
   .wall{background:#fff!important;color:#000;padding:0}.card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
   .cvwrap,.mapw{height:auto;max-height:none;overflow:visible}.L-columns .posts{flex-wrap:wrap;overflow:visible}}
+
+.colh .grip{cursor:grab;color:var(--wt);font-size:18px;padding:0 4px;user-select:none;opacity:.8}
+.colh .grip:active{cursor:grabbing}
+.colh .mv,.grph .mv{width:30px;min-width:30px;font-size:20px;font-weight:700;line-height:1}
+.colh .mv[disabled],.grph .mv[disabled]{opacity:.3;cursor:default}
+.col.lifting{opacity:.45}
+.col.secl{box-shadow:inset 4px 0 0 #fff}
+.col.secr{box-shadow:inset -4px 0 0 #fff}
 </style>
 </head>
 <body>
@@ -607,8 +615,9 @@ function cardHTML(p,full){
   ${b?.comments!==false?`<button class="ib" data-act="open" aria-label="留言">${ICON.chat}<span>${nc||''}</span></button>`:''}
   ${canEdit(p)?`<button class="ib" data-act="edit" aria-label="編輯">${ICON.pen}</button>`:''}</footer></article>`;
 }
-function secHead(s,cls){const cs=isMod(),n=(S.board.sections||[]).length;
-  return`<div class="${cls}"><input value="${esc(s.name)}" data-sec="${esc(s.id)}" aria-label="分組名稱" maxlength="40"${cs?'':' readonly'}>${cs&&n>1?`<button class="ib" data-act="delsec" data-sec="${esc(s.id)}" aria-label="刪除分組">${ICON.x}</button>`:''}</div>`}
+function secHead(s,cls){const cs=isMod(),all=S.board.sections||[],n=all.length,ix=all.findIndex(x=>x.id===s.id),mv=cs&&n>1&&ix>=0&&!S.secOnly,col=cls==='colh';
+  const L=col?'左':'上',R=col?'右':'下';
+  return`<div class="${cls}">${mv&&col?`<span class="grip" draggable="true" data-sec="${esc(s.id)}" title="拖曳可移動欄位" aria-hidden="true">⠿</span>`:''}${mv?`<button class="ib mv" data-act="secmv" data-sec="${esc(s.id)}" data-dir="-1" aria-label="往${L}移"${ix===0?' disabled':''}>${col?'‹':'︿'}</button><button class="ib mv" data-act="secmv" data-sec="${esc(s.id)}" data-dir="1" aria-label="往${R}移"${ix===n-1?' disabled':''}>${col?'›':'﹀'}</button>`:''}<input value="${esc(s.name)}" data-sec="${esc(s.id)}" aria-label="分組名稱" maxlength="40"${cs?'':' readonly'}>${cs&&n>1?`<button class="ib" data-act="delsec" data-sec="${esc(s.id)}" aria-label="刪除分組">${ICON.x}</button>`:''}</div>`}
 function renderPosts(){
   if(S.view!=='board')return;if(S.dragging){S.pendingRender=true;return}
   const host=$('#posts-host');const b=S.board;
@@ -1134,6 +1143,7 @@ document.addEventListener('click',e=>{
     case'approve':act(()=>api('POST','/api/posts/'+pid+'/approve'),'已核准，所有人都看得到了');break;
     case'reject':confirmBox(isMod()?'要拒絕這則貼文嗎？':'要撤回這則貼文嗎？',isMod()?'拒絕':'撤回',()=>act(()=>api('DELETE','/api/posts/'+pid),isMod()?'已拒絕':'已撤回'),'貼文會被刪除。');break;
     case'delcom':act(()=>api('DELETE','/api/comments/'+a.closest('.com').dataset.cid));break;
+    case'secmv':if(isMod()){const ss=[...(b.sections||[])],i=ss.findIndex(x=>x.id===a.dataset.sec),j=i+(+a.dataset.dir);if(i<0||j<0||j>=ss.length)break;[ss[i],ss[j]]=[ss[j],ss[i]];moveSecs(ss)}break;
     case'addsec':if(isMod())act(()=>api('PATCH','/api/boards/'+b.id,{sections:[...(b.sections||[]),{id:'s'+Math.random().toString(36).slice(2,9),name:'新分組'}]}));break;
     case'delsec':if(isMod()){const sid=a.dataset.sec;const s=b.sections.find(x=>x.id===sid);confirmBox('要刪除「'+(s?.name||'')+'」嗎？','刪除',()=>act(()=>api('PATCH','/api/boards/'+b.id,{sections:b.sections.filter(x=>x.id!==sid)})),'裡面的貼文會移到第一個分組。')}break;
     case'atab':e.preventDefault();S.adminTab=a.dataset.v;renderAdmin();break;
@@ -1161,6 +1171,16 @@ document.addEventListener('dragover',e=>{const col=e.target.closest?.('.col');if
 document.addEventListener('dragleave',e=>{const col=e.target.closest?.('.col');if(col&&!col.contains(e.relatedTarget))col.classList.remove('over')});
 document.addEventListener('drop',e=>{const col=e.target.closest?.('.col');if(!col)return;const id=e.dataTransfer.getData('text/x-post');if(!id)return;e.preventDefault();col.classList.remove('over');
   const p=S.posts.find(x=>x.id===id);if(p&&p.section!==col.dataset.sec&&canEdit(p))act(()=>api('PATCH','/api/posts/'+id,{section:col.dataset.sec}))});
+function moveSecs(ss){const b=S.board;if(!b)return;b.sections=ss;renderPosts();act(()=>api('PATCH','/api/boards/'+b.id,{sections:ss}))}
+let secDrag=null;
+document.addEventListener('dragstart',e=>{const g=e.target.closest?.('.grip');if(g){secDrag=g.dataset.sec;e.dataTransfer.setData('text/x-sec',secDrag);e.dataTransfer.effectAllowed='move';const col=g.closest('.col');if(col){try{e.dataTransfer.setDragImage(col,20,20)}catch{}setTimeout(()=>col.classList.add('lifting'),0)}}},true);
+document.addEventListener('dragover',e=>{if(!secDrag)return;const col=e.target.closest?.('.col');if(!col)return;e.preventDefault();const r=col.getBoundingClientRect(),aft=e.clientX>r.left+r.width/2;
+  document.querySelectorAll('.col.secl,.col.secr').forEach(x=>x!==col&&x.classList.remove('secl','secr'));col.classList.toggle('secr',aft);col.classList.toggle('secl',!aft)});
+document.addEventListener('drop',e=>{if(!secDrag)return;const col=e.target.closest?.('.col');const from=secDrag;secDrag=null;document.querySelectorAll('.col').forEach(x=>x.classList.remove('secl','secr','lifting'));if(!col)return;e.preventDefault();e.stopImmediatePropagation();
+  const r=col.getBoundingClientRect(),aft=e.clientX>r.left+r.width/2,to=col.dataset.sec;if(to===from)return;
+  const ss=[...(S.board.sections||[])],m=ss.findIndex(x=>x.id===from);if(m<0)return;const [it]=ss.splice(m,1);let k=ss.findIndex(x=>x.id===to);if(k<0)return;if(aft)k++;ss.splice(k,0,it);
+  if(ss.map(x=>x.id).join()!==(S.board.sections||[]).map(x=>x.id).join())moveSecs(ss)},true);
+document.addEventListener('dragend',()=>{if(secDrag!==null){secDrag=null}document.querySelectorAll('.col').forEach(x=>x.classList.remove('secl','secr','lifting'))});
 let dg=null;
 document.addEventListener('pointerdown',e=>{
   const c=e.target.closest('.L-canvas .posts .card:not(.pend)');if(!c||e.target.closest('button,a,video')||e.button>0)return;
