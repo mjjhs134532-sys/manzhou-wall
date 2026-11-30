@@ -306,6 +306,17 @@ a{color:inherit}
 .col.secr{box-shadow:inset -4px 0 0 #fff}
 .embed.tall{aspect-ratio:auto;height:480px;background:#fff}
 
+/* 首頁、遊戲場的背景：滿州的山與海 */
+#home::before,#arcade.home::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201440%20320%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M0%20210%20L120%20150%20L230%20190%20L360%2095%20L470%20170%20L600%20120%20L720%2040%20L840%20125%20L960%2085%20L1090%20160%20L1210%20105%20L1330%20150%20L1440%20120%20V320%20H0Z%27%20fill%3D%27%234a5aa8%27%20fill-opacity%3D%27.16%27%2F%3E%3Cpath%20d%3D%27M0%20250%20L160%20190%20L300%20235%20L460%20160%20L620%20230%20L760%20175%20L900%20240%20L1060%20185%20L1220%20245%20L1360%20200%20L1440%20225%20V320%20H0Z%27%20fill%3D%27%23384690%27%20fill-opacity%3D%27.22%27%2F%3E%3Cpath%20d%3D%27M0%20285%20C180%20262%20360%20300%20540%20282%20S900%20262%201080%20284%20S1320%20300%201440%20280%20V320%20H0Z%27%20fill%3D%27%232e7fc2%27%20fill-opacity%3D%27.28%27%2F%3E%3Cpath%20d%3D%27M0%20302%20C200%20288%20400%20316%20600%20300%20S1000%20288%201200%20304%20S1380%20312%201440%20300%20V320%20H0Z%27%20fill%3D%27%232e7fc2%27%20fill-opacity%3D%27.35%27%2F%3E%3C%2Fsvg%3E") center bottom/100% min(34vh,300px) no-repeat,
+  radial-gradient(ellipse 55% 45% at 8% 6%,light-dark(rgba(110,130,230,.30),rgba(90,110,220,.30)),transparent 70%),
+  radial-gradient(ellipse 45% 40% at 95% 12%,light-dark(rgba(255,150,120,.28),rgba(230,90,120,.22)),transparent 70%),
+  radial-gradient(ellipse 50% 40% at 70% 70%,light-dark(rgba(120,210,190,.22),rgba(40,160,150,.16)),transparent 70%),
+  linear-gradient(180deg,light-dark(#eef2ff,#141832) 0%,light-dark(#f7f4ee,#15141a) 60%,light-dark(#eef5f7,#121a24) 100%)}
+#home,#arcade.home{position:relative}
+#home .fmt,#home .bcard,#arcade .gcard,#arcade .gtype{box-shadow:0 6px 24px light-dark(rgba(40,50,110,.08),rgba(0,0,0,.35))}
+.home .tabs{backdrop-filter:blur(6px)}
+
 /* ---------- 遊戲場 ---------- */
 .embed .bar{display:none}
 .topnav{display:flex;gap:2px;margin-left:10px}
