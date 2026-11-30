@@ -586,6 +586,138 @@ begin
       and not exists(select 1 from public.boards b where b.data->>'bgImg' = o.name)), '[]');
 end $$;
 
+
+/* ---------- 遊戲場（Arcade） ---------- */
+create table if not exists public.games(
+  id uuid primary key default gen_random_uuid(),
+  owner uuid not null references public.profiles(id) on delete cascade,
+  data jsonb not null default '{}',
+  plays int not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now());
+create table if not exists public.game_scores(
+  id uuid primary key default gen_random_uuid(),
+  game uuid not null references public.games(id) on delete cascade,
+  name text not null, author_key text, score int not null, max int not null, ms int not null,
+  created_at timestamptz not null default now());
+create index if not exists game_scores_game on public.game_scores(game);
+alter table public.games enable row level security;
+alter table public.game_scores enable row level security;
+revoke all on public.games, public.game_scores from anon, authenticated;
+
+create or replace function public._clean_game(src jsonb, old jsonb) returns jsonb language plpgsql immutable set search_path = public as $$
+declare d jsonb := coalesce(old, '{}'); t text;
+begin
+  src := coalesce(src, '{}');
+  if src ? 'title' then d := d || jsonb_build_object('title', left(btrim(coalesce(src->>'title', '')), 80)); end if;
+  if src ? 'desc' then d := d || jsonb_build_object('desc', left(coalesce(src->>'desc', ''), 400)); end if;
+  if src ? 'type' then
+    t := src->>'type';
+    if t not in ('mc','match','flash','memory','sort','seq','fill','ws','cw','short') then raise exception '不支援的遊戲類型'; end if;
+    d := d || jsonb_build_object('type', t);
+  end if;
+  if src ? 'text' then
+    if char_length(coalesce(src->>'text', '')) > 30000 then raise exception '題目內容太長了（上限 30000 字）'; end if;
+    d := d || jsonb_build_object('text', coalesce(src->>'text', ''));
+  end if;
+  if src ? 'listed' then d := d || jsonb_build_object('listed', public._bool(src->'listed', true)); end if;
+  if src ? 'shuffle' then d := d || jsonb_build_object('shuffle', public._bool(src->'shuffle', true)); end if;
+  if src ? 'reveal' then d := d || jsonb_build_object('reveal', public._bool(src->'reveal', true)); end if;
+  if src ? 'color' then d := d || jsonb_build_object('color', case when src->>'color' ~ '^[a-z]{2,12}$' then src->>'color' else 'tomato' end); end if;
+  if src ? 'topic' then d := d || jsonb_build_object('topic', left(coalesce(src->>'topic', ''), 200)); end if;
+  if btrim(coalesce(d->>'title', '')) = '' then d := d || '{"title":"未命名的遊戲"}'; end if;
+  if not d ? 'type' then d := d || '{"type":"mc"}'; end if;
+  return d;
+end $$;
+
+create or replace function public._game_pub(g public.games, me public.profiles) returns jsonb language sql stable security definer set search_path = public as $$
+  select (g.data - 'text') || jsonb_build_object('id', g.id, 'plays', g.plays, 'createdAt', public._ms(g.created_at), 'updatedAt', public._ms(g.updated_at),
+    'ownerName', (select name from public.profiles where id = g.owner), 'mine', coalesce(g.owner = me.id, false),
+    'canEdit', coalesce(me.id is not null and (me.role = 'admin' or g.owner = me.id), false), 'listed', public._bool(g.data->'listed', true)) $$;
+
+create or replace function public.list_games() returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare me public.profiles;
+begin
+  me := public._staff();
+  return coalesce((select jsonb_agg(public._game_pub(g, me) order by g.updated_at desc) from public.games g
+    where public._bool(g.data->'listed', true) or coalesce(g.owner = me.id or me.role = 'admin', false)), '[]');
+end $$;
+
+create or replace function public.get_game(p_id uuid) returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare g public.games; me public.profiles;
+begin
+  select * into g from public.games where id = p_id; if g.id is null then raise exception '找不到這個遊戲'; end if;
+  me := public._staff();
+  return public._game_pub(g, me) || jsonb_build_object('text', coalesce(g.data->>'text', ''));
+end $$;
+
+create or replace function public.create_game(p jsonb) returns uuid language plpgsql security definer set search_path = public as $$
+declare me public.profiles; nid uuid;
+begin
+  me := public._staff(); if me.id is null then raise exception '請先用老師帳號登入'; end if;
+  perform public._rate('game:' || me.id, 30, 60);
+  insert into public.games(owner, data) values (me.id, public._clean_game('{"listed":true,"shuffle":true,"reveal":true}'::jsonb || coalesce(p, '{}'), '{}')) returning id into nid;
+  return nid;
+end $$;
+
+create or replace function public.update_game(p_id uuid, p jsonb) returns void language plpgsql security definer set search_path = public as $$
+declare g public.games; me public.profiles;
+begin
+  select * into g from public.games where id = p_id; if g.id is null then raise exception '找不到這個遊戲'; end if;
+  me := public._staff();
+  if me.id is null or not (me.role = 'admin' or g.owner = me.id) then raise exception '只有遊戲的建立者或管理員可以修改'; end if;
+  update public.games set data = public._clean_game(p, g.data), updated_at = now() where id = g.id;
+end $$;
+
+create or replace function public.delete_game(p_id uuid) returns void language plpgsql security definer set search_path = public as $$
+declare g public.games; me public.profiles;
+begin
+  select * into g from public.games where id = p_id; if g.id is null then return; end if;
+  me := public._staff();
+  if me.id is null or not (me.role = 'admin' or g.owner = me.id) then raise exception '只有遊戲的建立者或管理員可以刪除'; end if;
+  delete from public.games where id = g.id;
+end $$;
+
+create or replace function public.duplicate_game(p_id uuid) returns uuid language plpgsql security definer set search_path = public as $$
+declare g public.games; me public.profiles; nid uuid;
+begin
+  me := public._staff(); if me.id is null then raise exception '請先用老師帳號登入'; end if;
+  select * into g from public.games where id = p_id; if g.id is null then raise exception '找不到這個遊戲'; end if;
+  insert into public.games(owner, data) values (me.id, g.data || jsonb_build_object('title', left(coalesce(g.data->>'title', '未命名的遊戲') || '（副本）', 80))) returning id into nid;
+  return nid;
+end $$;
+
+create or replace function public.submit_score(p_game uuid, p_name text, p_score int, p_max int, p_ms int, p_token text) returns void language plpgsql security definer set search_path = public as $$
+declare g public.games; nm text; mx int;
+begin
+  select * into g from public.games where id = p_game; if g.id is null then raise exception '找不到這個遊戲'; end if;
+  nm := left(btrim(coalesce(p_name, '')), 30); if nm = '' then raise exception '請輸入名字'; end if;
+  perform public._rate('score:' || coalesce(public._vkey(p_token), '-'), 30, 60);
+  mx := greatest(1, least(coalesce(p_max, 1), 1000));
+  insert into public.game_scores(game, name, author_key, score, max, ms)
+  values (g.id, public._bad(nm, true), public._vkey(p_token), greatest(0, least(coalesce(p_score, 0), mx)), mx, greatest(0, least(coalesce(p_ms, 0), 86400000)));
+  update public.games set plays = plays + 1 where id = g.id;
+end $$;
+
+create or replace function public.game_scores(p_id uuid) returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  return coalesce((select jsonb_agg(jsonb_build_object('name', name, 'score', score, 'max', max, 'ms', ms, 'attempts', attempts, 'at', public._ms(at)) order by score desc, ms asc, at asc)
+    from (select distinct on (coalesce(author_key, id::text), name) name, score, max, ms, created_at at,
+            count(*) over (partition by coalesce(author_key, id::text), name) attempts
+          from public.game_scores where game = p_id
+          order by coalesce(author_key, id::text), name, score desc, ms asc) t), '[]');
+end $$;
+
+create or replace function public.clear_scores(p_id uuid) returns void language plpgsql security definer set search_path = public as $$
+declare g public.games; me public.profiles;
+begin
+  select * into g from public.games where id = p_id; if g.id is null then return; end if;
+  me := public._staff();
+  if me.id is null or not (me.role = 'admin' or g.owner = me.id) then raise exception '只有遊戲的建立者或管理員可以清除排行榜'; end if;
+  delete from public.game_scores where game = g.id;
+  update public.games set plays = 0 where id = g.id;
+end $$;
+
 /* ---------- 權限：只開放上面的函式 ---------- */
 revoke execute on all functions in schema public from public, anon, authenticated;
 grant execute on function public.get_me(), public.update_my_name(text), public.list_boards(), public.get_board(uuid, text),
@@ -594,7 +726,9 @@ grant execute on function public.get_me(), public.update_my_name(text), public.l
   public.react(uuid, text, text, text), public.add_comment(uuid, text, boolean, text, text), public.delete_comment(uuid, text),
   public.admin_overview(), public.admin_users(), public.admin_set_user(uuid, text, boolean), public.admin_pending(),
   public.admin_set_settings(jsonb), public.admin_unused_files(), public.is_admin(),
-  public.set_board_password(uuid, text), public.unlock_board(uuid, text, text), public.list_teachers()
+  public.set_board_password(uuid, text), public.unlock_board(uuid, text, text), public.list_teachers(),
+  public.list_games(), public.get_game(uuid), public.create_game(jsonb), public.update_game(uuid, jsonb), public.delete_game(uuid),
+  public.duplicate_game(uuid), public.submit_score(uuid, text, int, int, int, text), public.game_scores(uuid), public.clear_scores(uuid)
   to anon, authenticated;
 
 /* ---------- 照片空間 ---------- */
