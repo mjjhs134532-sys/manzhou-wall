@@ -458,6 +458,21 @@ textarea.gtxt{min-height:300px;font-size:15px;font-family:ui-monospace,"SF Mono"
 .gtab td:first-child{font-size:18px;width:60px}
 @media (prefers-color-scheme:dark){.gopt.key,.gopt.right,.gtile.got,.gwords li.got,.gcl.right,.gfb.right,.gslot.right,.gsr.right{background:#173d27;color:#c9f1d7}.gopt.wrong,.gcl.wrong,.gfb.wrong,.gslot.wrong,.gsr.wrong,.gc.miss{background:#4a1d17;color:#ffd5cf}}
 #gres{scroll-margin-top:130px}
+/* 動作玩法 */
+.gemodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.gemode{display:grid;grid-template-columns:34px 1fr;column-gap:8px;align-items:center;text-align:left;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);cursor:pointer}
+.gemode span{grid-row:1/3;font-size:26px;text-align:center}.gemode b{font-size:15px}.gemode small{font-size:12px;color:var(--mute);line-height:1.35}
+.gemode.sel{border-color:#9b51e0;background:color-mix(in srgb,#9b51e0 10%,var(--panel))}
+.gmodetag{display:inline-block;background:linear-gradient(120deg,#4a5bd4,#9b51e0);color:#fff;font-weight:700;padding:6px 14px;border-radius:99px;margin:0 0 6px;font-size:15px}
+.gbody.g-action{padding:0;overflow:hidden;background:#111}
+.gact .gaq{background:var(--panel);padding:14px 18px 10px;border-bottom:1px solid var(--line)}
+.gaqt{font-size:clamp(19px,3.4vw,28px);font-weight:900;text-align:center;min-height:1.4em;line-height:1.35;white-space:pre-wrap}
+.gaqt.ok{color:#18834a}.gaqt.bad{color:#c43c22}
+.gast{display:flex;align-items:center;gap:10px;margin-top:6px;font-weight:700}.galife{font-size:18px;letter-spacing:2px}.gacombo{color:#e0547a}.gapts{font-variant-numeric:tabular-nums;font-size:18px}
+.gacv{position:relative}.gacv canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+.gaov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,30,.62);color:#fff;text-align:center;padding:16px}
+.gaov[hidden]{display:none}.gaov h3{margin:4px 0;font-size:26px}.gaov p{white-space:pre-line;margin:6px auto;max-width:44ch}.gaov .hint{color:#ddd}
+.gaem{font-size:56px;line-height:1}.gaov .btn.big{margin-top:10px;background:var(--gc);border-color:var(--gc)}
 </style>
 </head>
 <body>
@@ -1466,13 +1481,13 @@ function arcadeReload(){const h=location.hash;if(h==='#arcade')loadGames();else 
 async function loadGames(){try{A.list=await rpc('list_games');A.loaded=true}catch(e){toast(e.message)}if(location.hash==='#arcade')renderArcade()}
 
 /* ---------- 遊戲場首頁 ---------- */
-function gCards(list){return list.map(g=>`<a class="gcard" href="#g-${esc(g.id)}" style="--gc:${GT[g.type]?.color||'#888'}"><div class="gcart">${GT[g.type]?.icon||''}<span>${esc(GT[g.type]?.name||'')}</span></div>
+function gCards(list){return list.map(g=>`<a class="gcard" href="#g-${esc(g.id)}" style="--gc:${GT[g.type]?.color||'#888'}"><div class="gcart">${GT[g.type]?.icon||''}<span>${esc(GT[g.type]?.name||'')}${g.mode&&g.mode!=='classic'&&MODES[g.mode]?' · '+MODES[g.mode].icon+' '+esc(MODES[g.mode].name):''}</span></div>
   <div class="binfo"><b>${esc(g.title)}</b><span>${esc(g.ownerName||'')} · 玩過 ${esc(g.plays)} 次${g.listed?'':' · 不公開列出'}</span></div></a>`).join('')}
 function renderArcade(){
   const H=$('#arcade');H.className='view home arcade';
   if(!SB){H.innerHTML='<p class="empty">網站還沒連上資料庫。</p>';return}
   const f=A.filter;const all=A.list.filter(g=>!f||g.type===f);const mine=all.filter(g=>g.mine);
-  H.innerHTML=`<div class="ahero"><div><h1>遊戲場</h1><p>把課本內容變成互動小遊戲。老師出題，學生打開連結或掃 QR Code 就能玩，不用登入，成績會自動進排行榜。</p></div></div>
+  H.innerHTML=`<div class="ahero"><div><h1>遊戲場</h1><p>把課本內容變成互動小遊戲，還能換成太空射擊、打地鼠、射氣球、賽車闖關等動作玩法。老師出題，學生打開連結或掃 QR Code 就能玩，不用登入，成績會自動進排行榜。</p></div></div>
   <h2>${isStaff()?'選一種遊戲開始出題':'遊戲類型'}</h2>
   <div class="gtypes">${GORDER.map(k=>`<button class="gtype${f===k?' sel':''}" data-ga="${isStaff()?'new':'filter'}" data-t="${k}" style="--gc:${GT[k].color}"><span class="gti">${GT[k].icon}</span><b>${GT[k].name}</b><small>${GT[k].desc}</small></button>`).join('')}</div>
   ${isStaff()?`<h2>我的遊戲</h2><div class="bgrid"><button class="bnew" data-ga="new">${ICON.plus}建立新遊戲</button>${gCards(mine)}</div>`:(!S.me?`<div class="guestnote"><p>玩遊戲不用登入。老師想自己出題，請先登入。</p><button class="btn pri sm" data-act="login">老師登入</button></div>`:'')}
@@ -1489,7 +1504,7 @@ async function openEditor(id,preType){
   let g={title:'',desc:'',type:GT[preType]?preType:'mc',text:'',listed:true,shuffle:true,reveal:true};
   if(id){H.innerHTML='<p class="empty">載入中…</p>';try{g=await rpc('get_game',{p_id:id})}catch(e){H.innerHTML=`<p class="empty">${esc(e.message)}</p>`;return}
     if(!g.canEdit){H.innerHTML='<p class="empty">只有建立者可以修改這個遊戲。</p>';return}}
-  let type=g.type;
+  let type=g.type,mode=MODES[g.mode]?g.mode:'classic';
   H.innerHTML=`<div class="gedit"><div class="gtop"><a class="btn sm" href="${id?'#g-'+esc(id):'#arcade'}">‹ 返回</a><h1>${id?'編輯遊戲':'建立新遊戲'}</h1></div>
   <div class="gecols"><div class="gepane">
     <label class="lab" for="ge-t">遊戲名稱</label><input class="gin" id="ge-t" maxlength="80" placeholder="例如：第三課 生字配對">
@@ -1499,6 +1514,8 @@ async function openEditor(id,preType){
     <p class="hint" id="ge-fmt"></p>
     <textarea class="gin gtxt" id="ge-x" spellcheck="false"></textarea>
     <div id="ge-pv" class="gepv"></div>
+    <div class="lab">玩法</div><p class="hint" style="margin:0 0 6px">同一份題目可以換成動作遊戲來玩，更刺激！</p>
+    <div class="gemodes">${MODE_ORDER.map(k=>`<button type="button" class="gemode" data-m="${k}"><span>${MODES[k].icon}</span><b>${MODES[k].name}</b><small>${MODES[k].desc}</small></button>`).join('')}</div><p class="hint" id="ge-mw"></p>
     <label class="chk"><input type="checkbox" id="ge-l"> 公開列在遊戲場（不勾選的話，只有拿到連結的人能玩）</label>
     <label class="chk"><input type="checkbox" id="ge-s"> 每次遊玩打亂題目順序</label>
     <label class="chk"><input type="checkbox" id="ge-r"> 作答後顯示正確答案與解析</label>
@@ -1519,10 +1536,13 @@ async function openEditor(id,preType){
   </aside></div></div>`;
   $('#ge-t').value=g.title||'';$('#ge-d').value=g.desc||'';$('#ge-x').value=g.text||'';$('#ge-l').checked=g.listed!==false;$('#ge-s').checked=g.shuffle!==false;$('#ge-r').checked=g.reveal!==false;$('#ai-t').value=g.topic||'';
   const setType=k=>{type=k;H.querySelectorAll('.getype').forEach(b=>b.classList.toggle('sel',b.dataset.k===k));$('#ge-fmt').textContent=GT[k].fmt;$('#ge-x').placeholder='範例：\n'+GT[k].ex;pv()};
-  const pv=()=>{const t=$('#ge-x').value;const el=$('#ge-pv');if(!t.trim()){el.innerHTML='';return}const r=gParse(type,t);
+  const pv=()=>{const t=$('#ge-x').value;const el=$('#ge-pv');if(!t.trim()){el.innerHTML='';const mw=$('#ge-mw');if(mw)mw.textContent='';return}const r=gParse(type,t);
     let extra='';if(type==='cw'&&r.ok){const c=buildCW(r.items);if(c.skipped.length)extra=`<li>這些詞排不進方格（和其他詞沒有共同的字）：${esc(c.skipped.join('、'))}</li>`}
+    const mw=$('#ge-mw');if(mw){const bad=mode!=='classic'&&r.ok&&!modeOK(type,r.items);mw.textContent=bad?'⚠ '+modeWhyNot(type)+'，學生會改玩經典玩法。':'';mw.style.color=bad?'#c43c22':''}
     el.innerHTML=`<div class="${r.ok?'ok':'bad'}">${r.ok?`✓ 已辨識 ${gCount(type,r.items)} ${GT[type].unit}${type==='sort'?'（'+r.items.length+' 個類別）':type==='fill'?'（'+r.items.length+' 句）':''}`:'還不能玩：'+(r.items.length?'':'找不到符合格式的題目')}</div>${r.errs.length||extra?`<ul>${r.errs.slice(0,8).map(e=>`<li>${e.line?'第 '+e.line+' 行：':''}${esc(e.msg)}</li>`).join('')}${r.errs.length>8?`<li>…還有 ${r.errs.length-8} 個問題</li>`:''}${extra}</ul>`:''}`};
-  H.querySelectorAll('.getype').forEach(b=>b.onclick=()=>setType(b.dataset.k));setType(type);
+  const setMode=k=>{mode=k;H.querySelectorAll('.gemode').forEach(b=>b.classList.toggle('sel',b.dataset.m===k));pv()};
+  H.querySelectorAll('.gemode').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+  H.querySelectorAll('.getype').forEach(b=>b.onclick=()=>setType(b.dataset.k));setType(type);setMode(mode);
   $('#ge-x').oninput=pv;
   $('#ge-ex').onclick=()=>{const go=()=>{$('#ge-x').value=GT[type].ex;pv()};$('#ge-x').value.trim()?confirmBox('要用範例取代目前的題目內容嗎？','取代',()=>{closeModal();go()}):go()};
   $('#ai-go').onclick=async()=>{const topic=$('#ai-t').value.trim();if(!topic){toast('請先填寫主題或教材內容');$('#ai-t').focus();return}
@@ -1530,7 +1550,7 @@ async function openEditor(id,preType){
     const p=`請幫我出一份「${GT[type].name}」遊戲的內容，給${$('#ai-g').value}的學生使用。\n\n主題／教材內容：\n${topic}\n\n數量：${n} ${GT[type].unit}\n語言：${lg}${o?'\n其他要求：'+o:''}\n\n請嚴格依照下面的格式輸出，只輸出內容本身，不要加標題、前言、結語、編號、粗體或程式碼區塊。\n格式說明：${GT[type].fmt}${type==='cw'?'答案請盡量選有共同字或字母的詞，方便交叉排列。':''}${type==='ws'?'每個詞 2 到 12 個字。':''}\n\n格式範例（只是示範格式，內容請依照上面的主題）：\n${GT[type].ex}`;
     $('#ai-p').value=p;$('#ai-out').hidden=false;try{await navigator.clipboard.writeText(p);toast('指令已複製')}catch(e){$('#ai-p').select();toast('請手動複製下面的指令')}};
   $('#ai-paste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t.trim()){toast('剪貼簿是空的');return}$('#ge-x').value=cleanText(t);pv();toast('已貼上，請檢查辨識結果');$('#ge-x').scrollIntoView({block:'center'})}catch(e){toast('瀏覽器不允許讀取剪貼簿，請在題目內容欄位按右鍵貼上');$('#ge-x').focus()}};
-  const save=async play=>{const d={title:$('#ge-t').value.trim(),desc:$('#ge-d').value.trim(),type,text:$('#ge-x').value,listed:$('#ge-l').checked,shuffle:$('#ge-s').checked,reveal:$('#ge-r').checked,topic:$('#ai-t').value.trim().slice(0,200)};
+  const save=async play=>{const d={title:$('#ge-t').value.trim(),desc:$('#ge-d').value.trim(),type,text:$('#ge-x').value,listed:$('#ge-l').checked,shuffle:$('#ge-s').checked,reveal:$('#ge-r').checked,mode,topic:$('#ai-t').value.trim().slice(0,200)};
     if(!d.title){toast('請輸入遊戲名稱');$('#ge-t').focus();return}const r=gParse(type,d.text);if(!r.ok){toast('題目內容還不能玩，請看紅色提示修正');return}
     try{let gid=id;if(id)await rpc('update_game',{p_id:id,p:d});else gid=await rpc('create_game',{p:d});ping();toast('已儲存');location.hash=play||!id?'#g-'+gid:'#g-'+gid}catch(e){toast(e.message)}};
   $('#ge-save').onclick=()=>save(false);$('#ge-play').onclick=()=>save(true);
@@ -1560,7 +1580,7 @@ function showTab(){
 }
 function gIntro(){
   stopTimer();A.over=false;const g=A.g,T=GT[g.type],r=A.parsed;const st=$('#gstage');
-  st.innerHTML=`<div class="gintro"><div class="gicon">${T.icon}</div><h2></h2>${g.desc?'<p class="gdesc"></p>':''}<p class="gmeta">${esc(T.name)} · ${gCount(g.type,r.items)} ${esc(T.unit)} · ${esc(T.desc)}</p>
+  st.innerHTML=`<div class="gintro"><div class="gicon">${T.icon}</div><h2></h2>${g.desc?'<p class="gdesc"></p>':''}<p class="gmeta">${esc(T.name)} · ${gCount(g.type,r.items)} ${esc(T.unit)} · ${esc(T.desc)}</p>${actMode(g,r)?`<p class="gmodetag">${MODES[g.mode].icon} ${esc(MODES[g.mode].name)}：${esc(MODES[g.mode].desc)}</p>`:''}
     ${r.ok?`<label class="lab" for="gname">你的名字（會顯示在排行榜）</label><input id="gname" class="gin" maxlength="30" autocomplete="nickname" placeholder="例如：701 王小明"><button class="btn pri big" data-ga="start">開始遊戲</button>`
     :`<p class="gwarn">這個遊戲還沒有可以玩的題目。</p>${g.canEdit?`<a class="btn pri" href="#ge-${esc(g.id)}">去出題</a>`:''}`}</div>`;
   st.querySelector('h2').textContent=g.title;if(g.desc)st.querySelector('.gdesc').textContent=g.desc;
@@ -1573,9 +1593,11 @@ function startGame(){
   st.querySelector('.gpl').textContent=nm;
   stopTimer();A.timer=setInterval(()=>{const c=$('#gclock');if(!c||A.over){stopTimer();return}c.textContent=fmtMs(Date.now()-A.t0)},500);
   const items=g.shuffle!==false&&!['seq'].includes(g.type)?shuf(A.parsed.items):[...A.parsed.items];if(A.parsed.items.distract)items.distract=A.parsed.items.distract;
-  const body=$('#gbody');({mc:playMC,match:playMatch,flash:playFlash,memory:playMemory,sort:playSort,seq:playSeq,fill:playFill,ws:playWS,cw:playCW,short:playShort})[g.type](body,items);
+  const body=$('#gbody');const qz=g.mode&&g.mode!=='classic'&&MODES[g.mode]?toQuiz(g.type,items):[];if(qz.length>=2){body.classList.add('g-action');playAction(body,qz,g.mode);st.scrollIntoView({block:'start'});return}
+  ({mc:playMC,match:playMatch,flash:playFlash,memory:playMemory,sort:playSort,seq:playSeq,fill:playFill,ws:playWS,cw:playCW,short:playShort})[g.type](body,items);
   st.scrollIntoView({block:'start'});
 }
+const actMode=(g,r)=>g.mode&&g.mode!=='classic'&&MODES[g.mode]&&r.ok&&modeOK(g.type,r.items);
 const prog=t=>{const p=$('#gprog');if(p)p.textContent=t};
 async function gFinish(score,max,extra){
   if(A.over)return;A.over=true;stopTimer();const ms=Date.now()-A.t0;const g=A.g;
@@ -1839,6 +1861,153 @@ document.addEventListener('click',async e=>{
     case'csv':{const s=A.scores||[];saveFile(String(g.title).replace(/[\\/:*?"<>|]/g,'')+'-排行榜.csv',['名次,名字,分數,滿分,用時(秒),次數,時間'].concat(s.map((r,i)=>[i+1,r.name,r.score,r.max,Math.round(r.ms/1000),r.attempts,new Date(r.at).toLocaleString('zh-TW')].map(csvCell).join(','))).join('\r\n'),'text/csv;charset=utf-8')}break;
   }
 });
+
+/* ====================== 動作玩法：射擊、打地鼠、射氣球、賽車 ====================== */
+const MODES={
+  classic:{name:'經典',icon:'🧩',desc:'這種遊戲原本的玩法'},
+  shoot:{name:'太空射擊',icon:'🚀',desc:'移動太空船，射下寫著正確答案的飛碟',help:'電腦：移動滑鼠或按 ← → 鍵，點一下或按空白鍵射擊。\n手機：手指點哪裡，太空船就移過去射擊。'},
+  mole:{name:'打地鼠',icon:'🔨',desc:'地鼠探出頭時，敲寫著正確答案的那一隻',help:'地鼠探出頭的時候，點一下寫著正確答案的那一隻。'},
+  balloon:{name:'射氣球',icon:'🎈',desc:'氣球往上飄，戳破寫著正確答案的氣球',help:'點一下寫著正確答案的氣球把它戳破，別讓它飄走了。'},
+  race:{name:'賽車闖關',icon:'🏎️',desc:'切換車道，開進寫著正確答案的關卡門',help:'電腦：按 ← → 鍵換車道。\n手機：點畫面左半邊或右半邊換車道。'}
+};
+const MODE_ORDER=['classic','shoot','mole','balloon','race'];
+/* 把各種題目轉成「題目＋正確答案＋錯誤選項」 */
+function toQuiz(type,items){
+  const uniq=a=>a.filter((x,i)=>a.findIndex(y=>normAns(y)===normAns(x))===i);
+  const pick=(arr,n,ok)=>shuf(uniq(arr.filter(x=>normAns(x)!==normAns(ok)))).slice(0,n);
+  let out=[];
+  if(type==='mc')out=items.map(it=>({q:it.q,ok:it.opts.find(o=>o.ok).t,bad:uniq(it.opts.filter(o=>!o.ok).map(o=>o.t)).slice(0,3),exp:it.exp}));
+  else if(['match','flash','memory'].includes(type)){const bs=items.map(x=>x.b);out=items.map(it=>({q:it.a,ok:it.b,bad:pick(bs,3,it.b)}))}
+  else if(type==='sort'){const cats=items.map(c=>c.cat);items.forEach(c=>c.its.forEach(t=>out.push({q:`「${t}」屬於哪一類？`,ok:c.cat,bad:pick(cats,3,c.cat)})))}
+  else if(type==='fill'){const all=[...items.flatMap(s=>s.parts.filter(p=>p.ans!=null).map(p=>p.ans)),...(items.distract||[])];
+    items.forEach(s=>s.parts.forEach((p,pi)=>{if(p.ans==null)return;const q=s.parts.map((x,xi)=>xi===pi?'＿＿＿':x.ans!=null?x.ans:x.t).join('');out.push({q,ok:p.ans,bad:pick(all,3,p.ans)})}))}
+  else if(type==='short'){const as=items.map(x=>x.ans[0]);out=items.map(it=>({q:it.q,ok:it.ans[0],bad:pick(as,3,it.ans[0]),exp:it.exp}))}
+  else if(type==='cw'||type==='ws'){if(items.every(x=>x.clue)){const ws=items.map(x=>x.w);out=items.map(it=>({q:it.clue,ok:it.w,bad:pick(ws,3,it.w)}))}}
+  return out.filter(q=>q.bad.length>=1);
+}
+const modeOK=(type,items)=>toQuiz(type,items).length>=2;
+const modeWhyNot=type=>type==='seq'?'排序遊戲只能用經典玩法':type==='ws'?'找字遊戲要每個詞都有「= 提示」才能用動作玩法':'題目太少，至少要 2 題才能用動作玩法';
+
+/* 音效 */
+let AC=null;const muted=()=>{try{return localStorage.getItem('arcade-mute')==='1'}catch(e){return false}};
+function sfx(kind){if(muted())return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+  const tone=(f,f2,d,type='square',v=.06,at=0)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t+at);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+at+d);g.gain.setValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.0001,t+at+d);o.connect(g);g.connect(AC.destination);o.start(t+at);o.stop(t+at+d)};
+  if(kind==='shot')tone(880,220,.12,'square',.03);else if(kind==='ok'){tone(660,0,.09,'triangle',.09);tone(990,0,.14,'triangle',.09,.08)}else if(kind==='bad')tone(220,90,.35,'sawtooth',.07);
+  else if(kind==='pop')tone(500,1400,.08,'triangle',.08);else if(kind==='end'){[523,659,784,1047].forEach((f,i)=>tone(f,0,.18,'triangle',.08,i*.12))}else if(kind==='lane')tone(300,420,.06,'sine',.05)}catch(e){}}
+
+/* 文字排版 */
+function wrapText(ctx,t,maxW){const toks=String(t).match(/[A-Za-z0-9'’\-\.,!?%]+\s*|\s+|./gu)||[];const lines=[];let cur='';
+  for(const k of toks){const nx=cur+k;if(ctx.measureText(nx.trim()).width<=maxW||!cur.trim()){cur=nx}else{lines.push(cur.trim());cur=k.trimStart()}}if(cur.trim())lines.push(cur.trim());return lines}
+function fitText(ctx,t,maxW,maxH,base){let fs=base,lines;for(;fs>=11;fs-=2){ctx.font=`700 ${fs}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;lines=wrapText(ctx,t,maxW);if(lines.length*fs*1.18<=maxH&&lines.every(l=>ctx.measureText(l).width<=maxW))break}
+  fs=Math.max(fs,11);ctx.font=`700 ${fs}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;lines=wrapText(ctx,t,maxW);const mx=Math.max(1,Math.floor(maxH/(fs*1.18)));if(lines.length>mx){lines=lines.slice(0,mx);lines[mx-1]=lines[mx-1].replace(/.$/u,'…')}return{fs,lines}}
+function drawLabel(ctx,L,cx,cy,color='#1d1b26'){ctx.font=`700 ${L.fs}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';const lh=L.fs*1.18;L.lines.forEach((l,i)=>ctx.fillText(l,cx,cy+(i-(L.lines.length-1)/2)*lh))}
+function rrect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+const emo=(ctx,e,x,y,s)=>{ctx.font=`${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e,x,y)};
+const BCOLORS=['#ff5d5d','#ffb020','#3fbf6f','#3d8bff','#a95cff','#ff6fb5','#16b8c4'];
+
+function playAction(el,quiz,mode){
+  el.innerHTML=`<div class="gact"><div class="gaq"><div class="gaqt" aria-live="polite"></div><div class="gast"><span class="galife"></span><span class="gacombo"></span><span class="sp"></span><span class="gapts">0 分</span><button class="ib gamute" aria-label="音效開關">${muted()?'🔇':'🔊'}</button></div></div>
+    <div class="gacv"><canvas></canvas><div class="gaov"><div><div class="gaem">${MODES[mode].icon}</div><h3>${esc(MODES[mode].name)}</h3><p></p><p class="hint">答錯或漏掉會失去一顆愛心，3 顆都沒了遊戲就結束。</p><button class="btn pri big" id="ga-go">點我開始</button></div></div></div></div>`;
+  el.querySelector('.gaov p').textContent=MODES[mode].help;
+  const cv=el.querySelector('canvas'),ctx=cv.getContext('2d'),wrap=el.querySelector('.gacv'),qt=el.querySelector('.gaqt');
+  let W=600,H=380,dpr=1;
+  const size=()=>{W=wrap.clientWidth||600;H=Math.round(Math.max(320,Math.min(W*.62,window.innerHeight*.62,560)));dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)};
+  size();const ro=new ResizeObserver(()=>{size();M.layout&&M.layout()});ro.observe(wrap);
+  const st={qi:0,lives:3,pts:0,combo:0,best:0,correct:0,phase:'wait',fbT:0,qT:0,ents:[],parts:[],floats:[],shake:0,q:null,opts:[],stars:Array.from({length:60},()=>({x:Math.random(),y:Math.random(),s:Math.random()*2+.5}))};
+  const qs=quiz.slice(0,40);
+  const hud=()=>{el.querySelector('.galife').textContent='❤️'.repeat(Math.max(0,st.lives))+'🤍'.repeat(Math.max(0,3-st.lives));el.querySelector('.gapts').textContent=st.pts+' 分';
+    el.querySelector('.gacombo').textContent=st.combo>=2?`🔥 連擊 ×${st.combo}`:'';prog(`第 ${Math.min(st.qi+1,qs.length)} / ${qs.length} 題 · 答對 ${st.correct}`)};
+  const burst=(x,y,c,n=18)=>{for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=80+Math.random()*220;st.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.7,c})}};
+  const float=(x,y,t,c)=>st.floats.push({x,y,t,c,life:1});
+  const ask=()=>{if(st.qi>=qs.length||st.lives<=0){end();return}const q=qs[st.qi];st.q=q;st.opts=shuf([q.ok,...q.bad.slice(0,3)]);st.ents=[];st.qT=0;st.phase='ask';qt.className='gaqt';qt.textContent=q.q;hud();M.spawn()};
+  const answer=(ok,x,y)=>{if(st.phase!=='ask')return;st.phase='fb';
+    if(ok){st.correct++;st.combo++;st.best=Math.max(st.best,st.combo);const bonus=Math.max(0,Math.round(50-st.qT*4));const p=100+bonus+(st.combo-1)*20;st.pts+=p;sfx('ok');burst(x,y,'#3fdc7a',26);float(x,y-20,'+'+p,'#1f9d55');qt.className='gaqt ok';qt.textContent='✓ 答對了！'+st.q.ok;st.fbT=.9}
+    else{st.lives--;st.combo=0;st.shake=.35;sfx('bad');if(x!=null){burst(x,y,'#ff5d5d',14);float(x,y-20,'✗','#e0452c')}qt.className='gaqt bad';qt.textContent=(x==null?'來不及了！':'答錯了！')+'正確答案：'+st.q.ok;st.fbT=1.8}
+    hud()};
+  const miss=()=>answer(false,null,null);
+  const end=()=>{st.phase='end';sfx('end');ro.disconnect();const ov=el.querySelector('.gaov');ov.hidden=false;ov.innerHTML=`<div><div class="gaem">${st.lives>0?'🏆':'💥'}</div><h3>${st.lives>0?'全部闖關完成！':'愛心用完了'}</h3><p>答對 ${st.correct} / ${qs.length} 題 · ${st.pts} 分 · 最高連擊 ${st.best}</p></div>`;
+    gFinish(st.correct,qs.length,`${st.pts} 分 · 最高連擊 ${st.best}`)};
+  /* ---------- 各玩法 ---------- */
+  const M={};
+  if(mode==='shoot'){
+    const ship={x:W/2,tx:W/2,vx:0,cool:0};let bullets=[],keys={};
+    M.spawn=()=>{const n=st.opts.length;st.opts.forEach((t,i)=>{const w=Math.min(170,W/n-14),L=fitText(ctx,t,w-16,44,18);st.ents.push({t,ok:normAns(t)===normAns(st.q.ok),w,h:Math.max(36,L.lines.length*L.fs*1.18+14),L,x:(i+.5)*W/n,y:-30-Math.random()*90-i*18,ph:Math.random()*6,vy:H/10+st.qi*1.2,hit:false})})};
+    M.update=dt=>{ship.cool-=dt;if(keys.ArrowLeft)ship.tx-=420*dt;if(keys.ArrowRight)ship.tx+=420*dt;ship.tx=Math.max(24,Math.min(W-24,ship.tx));ship.x+=(ship.tx-ship.x)*Math.min(1,dt*12);
+      bullets.forEach(b=>b.y-=640*dt);bullets=bullets.filter(b=>b.y>-20);
+      if(st.phase!=='ask')return;
+      st.ents.forEach(e=>{e.y+=e.vy*dt;e.dx=Math.sin(st.qT*1.6+e.ph)*14});
+      for(const b of bullets)for(const e of st.ents){if(e.hit)continue;const x=e.x+e.dx;if(Math.abs(b.x-x)<e.w/2&&b.y<e.y+e.h/2+18&&b.y>e.y-e.h/2-26){e.hit=true;b.y=-99;answer(e.ok,x,e.y);return}}
+      const line=H-70;const okE=st.ents.find(e=>e.ok);if(okE&&okE.y-okE.h/2>line)miss()};
+    M.draw=()=>{ctx.fillStyle='#0d1030';ctx.fillRect(0,0,W,H);st.stars.forEach(s=>{s.y=(s.y+s.s*.0008)%1;ctx.fillStyle=`rgba(255,255,255,${.3+s.s/4})`;ctx.fillRect(s.x*W,s.y*H,s.s,s.s)});
+      st.ents.forEach(e=>{if(e.hit&&st.phase!=='ask'&&!e.ok)return;const x=e.x+(e.dx||0);const show=st.phase==='fb'&&e.ok;emo(ctx,'🛸',x,e.y-e.h/2-12,30);ctx.fillStyle=show?'#3fdc7a':'#fff';rrect(ctx,x-e.w/2,e.y-e.h/2,e.w,e.h,10);ctx.fill();drawLabel(ctx,e.L,x,e.y)});
+      ctx.fillStyle='#ffe066';bullets.forEach(b=>{rrect(ctx,b.x-3,b.y-10,6,16,3);ctx.fill()});emo(ctx,'🚀',ship.x,H-34,40)};
+    const fire=()=>{if(ship.cool>0||st.phase==='end')return;ship.cool=.22;bullets.push({x:ship.x,y:H-60});sfx('shot')};
+    M.pointer=(x,y,type,pt)=>{if(type==='move'&&pt==='mouse')ship.tx=x;if(type==='down'){ship.tx=x;if(pt!=='mouse')ship.x=ship.x*.4+x*.6;fire()}};
+    M.key=(k,down)=>{keys[k]=down;if(down&&(k===' '||k==='ArrowUp'))fire()};
+  }else if(mode==='mole'){
+    let holes=[];let hammer=null;
+    M.layout=()=>{const cols=3,rows=2;holes=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)holes.push({x:(c+.5)*W/cols,y:H*.36+r*H*.38,m:null})};M.layout();
+    const popOne=t=>{const free=holes.filter(h=>!h.m);if(!free.length)return;const h=free[Math.floor(Math.random()*free.length)];const w=Math.min(150,W/3-16),L=fitText(ctx,t,w-14,40,17);h.m={t,ok:normAns(t)===normAns(st.q.ok),up:0,state:'rise',stay:2.4-Math.min(1,st.qi*.05),L,w}};
+    let next=0;M.spawn=()=>{holes.forEach(h=>h.m=null);next=.2;M.queue=shuf([...st.opts])};
+    M.update=dt=>{if(hammer){hammer.t-=dt;if(hammer.t<=0)hammer=null}if(st.phase!=='ask'){holes.forEach(h=>{if(h.m&&!(st.phase==='fb'&&h.m.ok))h.m.state='fall'});}
+      holes.forEach(h=>{const m=h.m;if(!m)return;if(m.state==='rise'){m.up=Math.min(1,m.up+dt*5);if(m.up>=1)m.state='stay'}else if(m.state==='stay'){m.stay-=dt;if(m.stay<=0&&st.phase==='ask')m.state='fall'}else if(m.state==='fall'){m.up-=dt*5;if(m.up<=0)h.m=null}});
+      if(st.phase!=='ask')return;next-=dt;if(next<=0){if(!M.queue.length)M.queue=shuf([...st.opts]);const t=M.queue.shift();if(!holes.some(h=>h.m&&h.m.t===t))popOne(t);next=.55+Math.random()*.6}
+      if(st.qT>15)miss()};
+    M.draw=()=>{const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#bfe8ff');g.addColorStop(.25,'#bfe8ff');g.addColorStop(.25,'#7cc957');g.addColorStop(1,'#4f9e35');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+      holes.forEach(h=>{const rw=Math.min(70,W/7);ctx.fillStyle='#3b2a1a';ctx.beginPath();ctx.ellipse(h.x,h.y+26,rw,rw*.32,0,0,Math.PI*2);ctx.fill();const m=h.m;if(!m)return;
+        ctx.save();ctx.beginPath();ctx.rect(h.x-rw-10,h.y-130,rw*2+20,156);ctx.clip();const yy=h.y+26-m.up*70;emo(ctx,'🐹',h.x,yy,Math.min(64,W/8));ctx.restore();
+        if(m.up>.5){const show=st.phase==='fb'&&m.ok;const lh=Math.max(32,m.L.lines.length*m.L.fs*1.18+12);const by=yy-Math.min(64,W/8)/2-lh/2-8;ctx.fillStyle=show?'#3fdc7a':'#fffbe8';ctx.strokeStyle='#8a5a3c';ctx.lineWidth=2;rrect(ctx,h.x-m.w/2,by-lh/2,m.w,lh,8);ctx.fill();ctx.stroke();drawLabel(ctx,m.L,h.x,by);m.box={x:h.x-m.w/2,y:by-lh/2,w:m.w,h:yy+30-(by-lh/2)}}});
+      if(hammer){ctx.save();ctx.translate(hammer.x,hammer.y);ctx.rotate(-.6+(.25-hammer.t)*4);emo(ctx,'🔨',0,0,46);ctx.restore()}};
+    M.pointer=(x,y,type)=>{if(type!=='down'||st.phase!=='ask')return;hammer={x,y,t:.25};for(const h of holes){const m=h.m;if(m&&m.up>.5&&m.box&&x>=m.box.x-6&&x<=m.box.x+m.box.w+6&&y>=m.box.y-6&&y<=m.box.y+m.box.h){m.state='fall';m.stay=0;answer(m.ok,h.x,m.box.y);return}}};
+  }else if(mode==='balloon'){
+    let next=0,since=0;
+    M.spawn=()=>{st.ents=[];next=0;since=0};
+    const add=()=>{let t;if(since>=2||Math.random()<.3){t=st.q.ok;since=0}else{const b=st.opts.filter(o=>normAns(o)!==normAns(st.q.ok));t=b[Math.floor(Math.random()*b.length)]||st.q.ok;since++}
+      const r=Math.max(40,Math.min(62,W/9));const L=fitText(ctx,t,r*1.5,r*1.2,17);st.ents.push({t,ok:normAns(t)===normAns(st.q.ok),r,L,x:r+Math.random()*(W-2*r),y:H+r,vy:-(H/6.5+st.qi*1.5)*(.85+Math.random()*.3),ph:Math.random()*6,c:BCOLORS[Math.floor(Math.random()*BCOLORS.length)]})};
+    M.update=dt=>{st.ents.forEach(b=>{b.y+=b.vy*dt*(st.phase==='fb'?.3:1);b.dx=Math.sin(st.qT*1.3+b.ph)*10});st.ents=st.ents.filter(b=>b.y>-b.r*2.5&&!b.popped);
+      if(st.phase!=='ask')return;next-=dt;if(next<=0){add();next=.75+Math.random()*.5}if(st.qT>16)miss()};
+    M.draw=()=>{const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#7ec8ff');g.addColorStop(1,'#d9f1ff');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='rgba(255,255,255,.8)';[[.2,.18],[.7,.12],[.5,.3]].forEach(([a,b],i)=>{const x=((a+st.qT*.01*(i+1))%1.2-.1)*W;ctx.beginPath();ctx.ellipse(x,b*H,60,20,0,0,Math.PI*2);ctx.ellipse(x+30,b*H-10,40,18,0,0,Math.PI*2);ctx.fill()});
+      st.ents.forEach(b=>{const x=b.x+(b.dx||0),show=st.phase==='fb'&&b.ok;ctx.strokeStyle='#666';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,b.y+b.r*1.15);ctx.quadraticCurveTo(x+8,b.y+b.r*1.6,x,b.y+b.r*2.1);ctx.stroke();
+        ctx.fillStyle=show?'#3fdc7a':b.c;ctx.beginPath();ctx.ellipse(x,b.y,b.r,b.r*1.15,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(x-b.r*.35,b.y-b.r*.45,b.r*.18,b.r*.3,-.5,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle=show?'#3fdc7a':b.c;ctx.beginPath();ctx.moveTo(x-6,b.y+b.r*1.2);ctx.lineTo(x+6,b.y+b.r*1.2);ctx.lineTo(x,b.y+b.r*1.08);ctx.fill();drawLabel(ctx,b.L,x,b.y,'#fff')})};
+    M.pointer=(x,y,type)=>{if(type!=='down'||st.phase!=='ask')return;for(let i=st.ents.length-1;i>=0;i--){const b=st.ents[i];const bx=b.x+(b.dx||0);if(((x-bx)/b.r)**2+((y-b.y)/(b.r*1.15))**2<=1.15){b.popped=true;sfx('pop');burst(bx,b.y,b.c,20);answer(b.ok,bx,b.y);return}}};
+  }else if(mode==='race'){
+    const car={lane:0,x:0};let row=null,keys={},road=0;
+    const laneX=i=>{const n=st.opts.length||3,m=W*.08;return m+(i+.5)*(W-2*m)/n};
+    M.spawn=()=>{const n=st.opts.length;car.lane=Math.min(car.lane,n-1);if(!car.x)car.x=laneX(car.lane);const w=(W*.84)/n-12;row={y:-50,gates:st.opts.map((t,i)=>({t,ok:normAns(t)===normAns(st.q.ok),L:fitText(ctx,t,w-14,50,18),w})),v:H/(6.5-Math.min(2.5,st.qi*.12))}};
+    M.update=dt=>{road=(road+dt*(row?row.v:H/6)*(st.phase==='fb'?.4:1))%60;car.x+=(laneX(car.lane)-car.x)*Math.min(1,dt*14);
+      if(!row)return;row.y+=row.v*dt*(st.phase==='fb'?.4:1);
+      if(st.phase==='ask'&&row.y>=H-110){const g=row.gates[car.lane];g.hit=true;answer(g.ok,laneX(car.lane),row.y)}};
+    M.draw=()=>{ctx.fillStyle='#5bbf4a';ctx.fillRect(0,0,W,H);const m=W*.08;ctx.fillStyle='#3d3f4a';ctx.fillRect(m,0,W-2*m,H);ctx.fillStyle='#fff';ctx.fillRect(m,0,4,H);ctx.fillRect(W-m-4,0,4,H);
+      const n=st.opts.length||3;ctx.fillStyle='rgba(255,255,255,.7)';for(let i=1;i<n;i++){const x=m+i*(W-2*m)/n;for(let y=-60+road;y<H;y+=60)ctx.fillRect(x-2,y,4,30)}
+      if(row&&row.y<H+40)row.gates.forEach((g,i)=>{const x=laneX(i),show=st.phase==='fb'&&g.ok,h=Math.max(44,g.L.lines.length*g.L.fs*1.18+14);ctx.fillStyle=show?'#3fdc7a':g.hit&&!g.ok?'#ff7b6b':'#ffd84d';rrect(ctx,x-g.w/2,row.y-h/2,g.w,h,8);ctx.fill();ctx.fillStyle='#222';ctx.fillRect(x-g.w/2+6,row.y+h/2,5,12);ctx.fillRect(x+g.w/2-11,row.y+h/2,5,12);drawLabel(ctx,g.L,x,row.y)});
+      const cw=Math.min(44,W/(n*2.6)),ch=cw*1.8,cx=car.x,cy=H-56;ctx.fillStyle='#111';[[-1,-.3],[1,-.3],[-1,.32],[1,.32]].forEach(([a,b])=>{rrect(ctx,cx+a*cw*.5-cw*.14,cy+b*ch-ch*.11,cw*.28,ch*.22,3);ctx.fill()});
+      ctx.fillStyle='#e8452c';rrect(ctx,cx-cw/2+cw*.08,cy-ch/2,cw*.84,ch,cw*.3);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(cx-cw*.06,cy-ch/2+4,cw*.12,ch-8);
+      ctx.fillStyle='#9ad7ff';rrect(ctx,cx-cw*.3,cy-ch*.22,cw*.6,ch*.2,4);ctx.fill();ctx.fillStyle='#ffe066';ctx.fillRect(cx-cw*.32,cy-ch/2+2,cw*.16,4);ctx.fillRect(cx+cw*.16,cy-ch/2+2,cw*.16,4)};
+    const mv=d=>{if(st.phase==='end'||!st.opts.length)return;const nl=Math.max(0,Math.min(st.opts.length-1,car.lane+d));if(nl!==car.lane){car.lane=nl;sfx('lane')}};
+    M.pointer=(x,y,type)=>{if(type!=='down')return;const cur=laneX(car.lane);mv(x<cur?-1:1)};
+    M.key=(k,down)=>{if(!down)return;if(k==='ArrowLeft')mv(-1);if(k==='ArrowRight')mv(1)};
+  }
+  /* ---------- 主迴圈 ---------- */
+  let last=0,raf=0;
+  const loop=ts=>{if(!document.body.contains(cv)||A.over&&st.phase!=='end'){cancelAnimationFrame(raf);ro.disconnect();return}
+    const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+    if(st.phase==='ask'||st.phase==='fb'){st.qT+=dt;M.update(dt);if(st.phase==='fb'){st.fbT-=dt;if(st.fbT<=0){st.qi++;ask()}}}
+    st.parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=400*dt;p.life-=dt});st.parts=st.parts.filter(p=>p.life>0);st.floats.forEach(f=>{f.y-=50*dt;f.life-=dt});st.floats=st.floats.filter(f=>f.life>0);
+    ctx.save();if(st.shake>0){st.shake-=dt;ctx.translate((Math.random()-.5)*14*st.shake/.35,(Math.random()-.5)*10*st.shake/.35)}
+    M.draw();st.parts.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/.7);ctx.fillStyle=p.c;ctx.fillRect(p.x-3,p.y-3,6,6)});ctx.globalAlpha=1;
+    st.floats.forEach(f=>{ctx.globalAlpha=Math.max(0,f.life);ctx.font='900 26px "Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText(f.t,f.x,f.y);ctx.fillStyle=f.c;ctx.fillText(f.t,f.x,f.y)});ctx.globalAlpha=1;ctx.restore();
+    if(st.phase!=='end')raf=requestAnimationFrame(loop)};
+  const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
+  cv.addEventListener('pointerdown',e=>{if(st.phase==='end'||st.phase==='wait')return;e.preventDefault();const [x,y]=pos(e);M.pointer&&M.pointer(x,y,'down',e.pointerType)});
+  cv.addEventListener('pointermove',e=>{if(st.phase==='end'||st.phase==='wait')return;const [x,y]=pos(e);M.pointer&&M.pointer(x,y,'move',e.pointerType)});
+  const kd=e=>{if(!document.body.contains(cv)){document.removeEventListener('keydown',kd);document.removeEventListener('keyup',ku);return}if(st.phase==='ask'||st.phase==='fb'){if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key)&&!e.target.closest('input,textarea')){e.preventDefault();M.key&&M.key(e.key,true)}}};
+  const ku=e=>{M.key&&M.key(e.key,false)};document.addEventListener('keydown',kd);document.addEventListener('keyup',ku);
+  el.querySelector('.gamute').onclick=e=>{const m=!muted();try{localStorage.setItem('arcade-mute',m?'1':'0')}catch(x){}e.currentTarget.textContent=m?'🔇':'🔊'};
+  $('#ga-go').onclick=()=>{el.querySelector('.gaov').hidden=true;sfx('lane');A.t0=Date.now();ask();last=performance.now();raf=requestAnimationFrame(loop);cv.focus?.()};
+  qt.textContent='準備好就按「點我開始」';hud();M.draw();
+}
 
 /* ---------- start ---------- */
 (async()=>{
