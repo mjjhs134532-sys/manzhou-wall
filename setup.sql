@@ -627,7 +627,7 @@ begin
   if src ? 'topic' then d := d || jsonb_build_object('topic', left(coalesce(src->>'topic', ''), 200)); end if;
   if src ? 'hideBoard' then d := d || jsonb_build_object('hideBoard', public._bool(src->'hideBoard', false)); end if;
   if src ? 'speed' then d := d || jsonb_build_object('speed', case when src->>'speed' in ('slow','normal','fast') then src->>'speed' else 'normal' end); end if;
-  if src ? 'mode' then d := d || jsonb_build_object('mode', case when src->>'mode' in ('classic','shoot','mole','balloon','race','maze','snake','fly') then src->>'mode' else 'classic' end); end if;
+  if src ? 'mode' then d := d || jsonb_build_object('mode', case when src->>'mode' in ('classic','shoot','mole','balloon','race','maze','snake','fly','brick','cross','catch','run','fish') then src->>'mode' else 'classic' end); end if;
   if btrim(coalesce(d->>'title', '')) = '' then d := d || '{"title":"未命名的遊戲"}'; end if;
   if not d ? 'type' then d := d || '{"type":"mc"}'; end if;
   return d;
