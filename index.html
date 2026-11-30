@@ -492,6 +492,12 @@ textarea.gtxt{min-height:300px;font-size:15px;font-family:ui-monospace,"SF Mono"
 .gaov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,30,.62);color:#fff;text-align:center;padding:16px}
 .gaov[hidden]{display:none}.gaov h3{margin:4px 0;font-size:26px}.gaov p{white-space:pre-line;margin:6px auto;max-width:44ch}.gaov .hint{color:#ddd}
 .gaem{font-size:56px;line-height:1}.gaov .btn.big{margin-top:10px;background:var(--gc);border-color:var(--gc)}
+.gadpad{position:absolute;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:4px;grid-template-areas:". u ." "l . r" ". d .";opacity:.85;touch-action:none;user-select:none}
+.gadpad button{border:0;border-radius:14px;background:rgba(255,255,255,.85);color:#1d1b26;font-size:20px;box-shadow:0 2px 6px rgba(0,0,0,.25);touch-action:none}
+.gadpad button:active{background:#ffd23f}
+.gadpad [data-k=ArrowUp]{grid-area:u}.gadpad [data-k=ArrowDown]{grid-area:d}.gadpad [data-k=ArrowLeft]{grid-area:l}.gadpad [data-k=ArrowRight]{grid-area:r}
+@media (pointer:fine){.gadpad{grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,40px);opacity:.55}.gadpad button{font-size:15px;border-radius:10px}}
+@media (pointer:coarse){.gacv{padding-bottom:0}.gadpad{position:static;margin:10px auto 12px;opacity:1;width:max-content}.gbody.g-action{background:#1d1b26}}
 </style>
 </head>
 <body>
@@ -1917,12 +1923,15 @@ document.addEventListener('click',async e=>{
 /* ====================== 動作玩法：射擊、打地鼠、射氣球、賽車 ====================== */
 const MODES={
   classic:{name:'經典',icon:'🧩',desc:'這種遊戲原本的玩法'},
-  shoot:{name:'太空射擊',icon:'🚀',desc:'移動太空船，射下寫著正確答案的飛碟',help:'電腦：移動滑鼠或按 ← → 鍵，點一下或按空白鍵射擊。\n手機：手指點哪裡，太空船就移過去射擊。'},
+  shoot:{name:'太空射擊',icon:'🚀',desc:'上下左右移動太空船，射下寫著正確答案的飛碟',help:'電腦：方向鍵或 W A S D 移動，按空白鍵射擊；也可以用滑鼠移動、點一下射擊。\n手機：手指點哪裡，太空船就移過去射擊。'},
   mole:{name:'打地鼠',icon:'🔨',desc:'地鼠探出頭時，敲寫著正確答案的那一隻',help:'地鼠探出頭的時候，點一下寫著正確答案的那一隻。'},
   balloon:{name:'射氣球',icon:'🎈',desc:'氣球往上飄，戳破寫著正確答案的氣球',help:'點一下寫著正確答案的氣球把它戳破，別讓它飄走了。'},
-  race:{name:'賽車闖關',icon:'🏎️',desc:'切換車道，開進寫著正確答案的關卡門',help:'電腦：按 ← → 鍵換車道。\n手機：點畫面左半邊或右半邊換車道。'}
+  race:{name:'賽車闖關',icon:'🏎️',desc:'切換車道，開進寫著正確答案的關卡門',help:'電腦：按 ← → 鍵換車道。\n手機：點畫面左半邊或右半邊換車道。'},
+  maze:{name:'迷宮大冒險',icon:'👾',desc:'在迷宮裡上下左右走，吃到正確答案的星星，小心鬼怪',help:'電腦：方向鍵或 W A S D 移動。\n手機：用右下角的方向鍵，或在畫面上滑動。',pad:1},
+  snake:{name:'貪食蛇',icon:'🐍',desc:'控制小蛇吃掉寫著正確答案的果實，越吃越長',help:'電腦：方向鍵或 W A S D 轉彎。\n手機：用右下角的方向鍵，或在畫面上滑動。\n撞到自己會失去愛心。',pad:1},
+  fly:{name:'星際尋寶',icon:'🛰️',desc:'駕駛飛船自由飛行，撿起正確答案的寶珠，閃開隕石',help:'電腦：方向鍵或 W A S D 往八個方向飛，也可以用滑鼠帶路。\n手機：手指按住畫面，飛船就會飛過去。',pad:1}
 };
-const MODE_ORDER=['classic','shoot','mole','balloon','race'];
+const MODE_ORDER=['classic','shoot','mole','balloon','race','maze','snake','fly'];
 /* 把各種題目轉成「題目＋正確答案＋錯誤選項」 */
 function toQuiz(type,items){
   const uniq=a=>a.filter((x,i)=>a.findIndex(y=>normAns(y)===normAns(x))===i);
@@ -1963,7 +1972,7 @@ function playAction(el,quiz,mode){
   el.querySelector('.gaov p').textContent=MODES[mode].help;
   const cv=el.querySelector('canvas'),ctx=cv.getContext('2d'),wrap=el.querySelector('.gacv'),qt=el.querySelector('.gaqt');
   let W=600,H=380,dpr=1;
-  const size=()=>{W=wrap.clientWidth||600;H=Math.round(Math.max(320,Math.min(W*.62,window.innerHeight*.62,560)));dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)};
+  const size=()=>{W=wrap.clientWidth||600;const tall=MODES[mode].pad&&W<600;H=Math.round(Math.max(320,tall?Math.min(W*1.05,window.innerHeight*.52):Math.min(W*.62,window.innerHeight*.62,560)));dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)};
   size();const ro=new ResizeObserver(()=>{size();M.layout&&M.layout()});ro.observe(wrap);
   const st={qi:0,lives:3,pts:0,combo:0,best:0,correct:0,phase:'wait',fbT:0,qT:0,ents:[],parts:[],floats:[],shake:0,q:null,opts:[],stars:Array.from({length:60},()=>({x:Math.random(),y:Math.random(),s:Math.random()*2+.5}))};
   const qs=quiz.slice(0,40);
@@ -1979,23 +1988,107 @@ function playAction(el,quiz,mode){
   const miss=()=>answer(false,null,null);
   const end=()=>{st.phase='end';sfx('end');ro.disconnect();const ov=el.querySelector('.gaov');ov.hidden=false;ov.innerHTML=`<div><div class="gaem">${st.lives>0?'🏆':'💥'}</div><h3>${st.lives>0?'全部闖關完成！':'愛心用完了'}</h3><p>答對 ${st.correct} / ${qs.length} 題 · ${st.pts} 分 · 最高連擊 ${st.best}</p></div>`;
     gFinish(st.correct,qs.length,`${st.pts} 分 · 最高連擊 ${st.best}`)};
+  /* ---------- 共用輸入：方向鍵、WASD、方向鍵盤、滑動 ---------- */
+  const DV={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+  const inp={held:new Set(),queue:[],order:[],next(){return this.queue.length?DV[this.queue.shift()]:null},peek(){return this.queue.length?DV[this.queue[0]]:null},heldDir(){const k=this.order.filter(k=>this.held.has(k)).pop();return k?DV[k]:null},
+    down(k){if(!this.held.has(k)){this.held.add(k);this.order=this.order.filter(x=>x!==k).concat(k);if(this.queue.length<3)this.queue.push(k);M.press&&M.press(k)}},up(k){this.held.delete(k)}};
+  st.inv=0;
+  const hurt=(x,y)=>{if(st.inv>0||st.phase!=='ask')return;st.lives--;st.combo=0;st.shake=.35;st.inv=1.6;sfx('bad');burst(x,y,'#ff5d5d',16);float(x,y-20,'💥','#e0452c');hud();
+    if(st.lives<=0){st.phase='fb';st.fbT=1;qt.className='gaqt bad';qt.textContent='愛心用完了！正確答案：'+st.q.ok;st.qi=qs.length}};
+  const labelBubble=(L,x,y,show)=>{const w=Math.max(...L.lines.map(l=>{ctx.font=`700 ${L.fs}px "Noto Sans TC",sans-serif`;return ctx.measureText(l).width}))+16,h=L.lines.length*L.fs*1.18+10;let bx=Math.max(4,Math.min(W-w-4,x-w/2)),by=Math.max(4,y-h-6);
+    ctx.fillStyle=show?'#3fdc7a':'rgba(255,255,255,.95)';ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1.5;rrect(ctx,bx,by,w,h,8);ctx.fill();ctx.stroke();drawLabel(ctx,L,bx+w/2,by+h/2)};
   /* ---------- 各玩法 ---------- */
   const M={};
   if(mode==='shoot'){
-    const ship={x:W/2,tx:W/2,vx:0,cool:0};let bullets=[],keys={};
+    const ship={x:W/2,tx:W/2,y:H-34,ty:H-34,cool:0};let bullets=[];
     M.spawn=()=>{const n=st.opts.length;st.opts.forEach((t,i)=>{const w=Math.min(170,W/n-14),L=fitText(ctx,t,w-16,44,18);st.ents.push({t,ok:normAns(t)===normAns(st.q.ok),w,h:Math.max(36,L.lines.length*L.fs*1.18+14),L,x:(i+.5)*W/n,y:-30-Math.random()*90-i*18,ph:Math.random()*6,vy:H/10+st.qi*1.2,hit:false})})};
-    M.update=dt=>{ship.cool-=dt;if(keys.ArrowLeft)ship.tx-=420*dt;if(keys.ArrowRight)ship.tx+=420*dt;ship.tx=Math.max(24,Math.min(W-24,ship.tx));ship.x+=(ship.tx-ship.x)*Math.min(1,dt*12);
+    M.update=dt=>{ship.cool-=dt;const hk=inp.held;if(hk.has('ArrowLeft'))ship.tx-=420*dt;if(hk.has('ArrowRight'))ship.tx+=420*dt;if(hk.has('ArrowUp'))ship.ty-=320*dt;if(hk.has('ArrowDown'))ship.ty+=320*dt;ship.tx=Math.max(24,Math.min(W-24,ship.tx));ship.ty=Math.max(H*.5,Math.min(H-30,ship.ty));ship.x+=(ship.tx-ship.x)*Math.min(1,dt*12);ship.y+=(ship.ty-ship.y)*Math.min(1,dt*12);
       bullets.forEach(b=>b.y-=640*dt);bullets=bullets.filter(b=>b.y>-20);
       if(st.phase!=='ask')return;
       st.ents.forEach(e=>{e.y+=e.vy*dt;e.dx=Math.sin(st.qT*1.6+e.ph)*14});
       for(const b of bullets)for(const e of st.ents){if(e.hit)continue;const x=e.x+e.dx;if(Math.abs(b.x-x)<e.w/2&&b.y<e.y+e.h/2+18&&b.y>e.y-e.h/2-26){e.hit=true;b.y=-99;answer(e.ok,x,e.y);return}}
-      const line=H-70;const okE=st.ents.find(e=>e.ok);if(okE&&okE.y-okE.h/2>line)miss()};
+      const line=H-20;const okE=st.ents.find(e=>e.ok);if(okE&&okE.y-okE.h/2>line)miss();if(st.ents.some(e=>!e.hit&&Math.abs(e.x+(e.dx||0)-ship.x)<e.w/2&&Math.abs(e.y-ship.y)<e.h/2+14)&&st.inv<=0){const e=st.ents.find(e=>!e.hit&&Math.abs(e.x+(e.dx||0)-ship.x)<e.w/2&&Math.abs(e.y-ship.y)<e.h/2+14);e.hit=true;answer(e.ok,ship.x,ship.y)}};
     M.draw=()=>{ctx.fillStyle='#0d1030';ctx.fillRect(0,0,W,H);st.stars.forEach(s=>{s.y=(s.y+s.s*.0008)%1;ctx.fillStyle=`rgba(255,255,255,${.3+s.s/4})`;ctx.fillRect(s.x*W,s.y*H,s.s,s.s)});
       st.ents.forEach(e=>{if(e.hit&&st.phase!=='ask'&&!e.ok)return;const x=e.x+(e.dx||0);const show=st.phase==='fb'&&e.ok;emo(ctx,'🛸',x,e.y-e.h/2-12,30);ctx.fillStyle=show?'#3fdc7a':'#fff';rrect(ctx,x-e.w/2,e.y-e.h/2,e.w,e.h,10);ctx.fill();drawLabel(ctx,e.L,x,e.y)});
-      ctx.fillStyle='#ffe066';bullets.forEach(b=>{rrect(ctx,b.x-3,b.y-10,6,16,3);ctx.fill()});emo(ctx,'🚀',ship.x,H-34,40)};
-    const fire=()=>{if(ship.cool>0||st.phase==='end')return;ship.cool=.22;bullets.push({x:ship.x,y:H-60});sfx('shot')};
-    M.pointer=(x,y,type,pt)=>{if(type==='move'&&pt==='mouse')ship.tx=x;if(type==='down'){ship.tx=x;if(pt!=='mouse')ship.x=ship.x*.4+x*.6;fire()}};
-    M.key=(k,down)=>{keys[k]=down;if(down&&(k===' '||k==='ArrowUp'))fire()};
+      ctx.fillStyle='#ffe066';bullets.forEach(b=>{rrect(ctx,b.x-3,b.y-10,6,16,3);ctx.fill()});if(!(st.inv>0&&Math.floor(st.inv*10)%2))emo(ctx,'🚀',ship.x,ship.y,40)};
+    const fire=()=>{if(ship.cool>0||st.phase==='end')return;ship.cool=.22;bullets.push({x:ship.x,y:ship.y-26});sfx('shot')};
+    M.pointer=(x,y,type,pt)=>{if(type==='move'&&pt==='mouse'){ship.tx=x;ship.ty=y}if(type==='down'){ship.tx=x;ship.ty=y;if(pt!=='mouse')ship.x=ship.x*.4+x*.6;fire()}};
+    M.fire=fire;
+  }else if(mode==='snake'){
+    let cs=24,cols=16,rows=10,ox=0,oy=0,snake=[],dir=[1,0],acc=0,grow=0;
+    M.layout=()=>{cs=Math.floor(Math.max(18,Math.min(W/17,H/11)));cols=Math.floor(W/cs);rows=Math.floor(H/cs);ox=Math.floor((W-cols*cs)/2);oy=Math.floor((H-rows*cs)/2);snake.forEach(s=>{s.x=Math.min(s.x,cols-1);s.y=Math.min(s.y,rows-1)})};M.layout();
+    const reset=()=>{const y=Math.floor(rows/2);snake=[{x:4,y},{x:3,y},{x:2,y}];dir=[1,0];inp.queue=[]};reset();
+    const free=(x,y)=>!snake.some(s=>s.x===x&&s.y===y)&&!st.ents.some(f=>Math.abs(f.x-x)<3&&Math.abs(f.y-y)<2);
+    M.spawn=()=>{st.ents=[];const h=snake[0];st.opts.forEach((t,i)=>{let x,y,k=0;do{x=1+Math.floor(Math.random()*(cols-2));y=1+Math.floor(Math.random()*(rows-2));k++}while(k<300&&(!free(x,y)||Math.abs(x-h.x)+Math.abs(y-h.y)<5));
+      st.ents.push({x,y,t,ok:normAns(t)===normAns(st.q.ok),L:fitText(ctx,t,Math.min(150,cs*5),40,15),c:BCOLORS[i%BCOLORS.length]})})};
+    M.update=dt=>{if(st.phase!=='ask')return;acc+=dt;const step=Math.max(.085,.17-st.qi*.004);
+      while(acc>=step){acc-=step;const nd=inp.next();if(nd&&!(nd[0]===-dir[0]&&nd[1]===-dir[1]))dir=nd;
+        const h=snake[0];const nx=(h.x+dir[0]+cols)%cols,ny=(h.y+dir[1]+rows)%rows;
+        if(snake.slice(0,-1).some(s=>s.x===nx&&s.y===ny)){hurt(ox+nx*cs+cs/2,oy+ny*cs+cs/2);reset();return}
+        snake.unshift({x:nx,y:ny});const f=st.ents.find(f=>f.x===nx&&f.y===ny);
+        if(f){if(f.ok)grow+=2;sfx('pop');answer(f.ok,ox+nx*cs+cs/2,oy+ny*cs+cs/2);if(grow>0)grow--;else snake.pop();return}
+        if(grow>0)grow--;else snake.pop()}
+      if(st.qT>28)miss()};
+    M.draw=()=>{ctx.fillStyle='#2f6b3a';ctx.fillRect(0,0,W,H);for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){ctx.fillStyle=(x+y)%2?'#8fd16a':'#84c860';ctx.fillRect(ox+x*cs,oy+y*cs,cs,cs)}
+      st.ents.forEach(f=>{const cx=ox+f.x*cs+cs/2,cy=oy+f.y*cs+cs/2,show=st.phase==='fb'&&f.ok;ctx.fillStyle=show?'#3fdc7a':f.c;ctx.beginPath();ctx.arc(cx,cy,cs*.42,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.arc(cx-cs*.12,cy-cs*.12,cs*.12,0,Math.PI*2);ctx.fill()});
+      const sw=Math.max(...snake.map(()=>0));snake.forEach((s,i)=>{const t=i/snake.length;ctx.fillStyle=`hsl(${210-t*30} 75% ${48+t*12}%)`;rrect(ctx,ox+s.x*cs+2,oy+s.y*cs+2,cs-4,cs-4,cs*.35);ctx.fill()});
+      const h=snake[0];if(h){const cx=ox+h.x*cs+cs/2,cy=oy+h.y*cs+cs/2;ctx.fillStyle='#fff';[[-1,1],[1,1]].forEach(([a])=>{const ex=cx+dir[0]*cs*.18+(dir[1]?a*cs*.18:0),ey=cy+dir[1]*cs*.18+(dir[0]?a*cs*.18:0);ctx.beginPath();ctx.arc(ex,ey,cs*.12,0,Math.PI*2);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(ex+dir[0]*2,ey+dir[1]*2,cs*.06,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff'})}
+      st.ents.forEach(f=>{const cx=ox+f.x*cs+cs/2,cy=oy+f.y*cs+cs/2,show=st.phase==='fb'&&f.ok;labelBubble(f.L,cx,cy-cs*.45,show)})};
+  }else if(mode==='maze'){
+    let mc=13,mr=9,cs=40,ox=0,oy=0,G=[],pl=null,ghosts=[],home=null;
+    const open=(c,r)=>r>=0&&c>=0&&r<mr&&c<mc&&G[r][c]===0;
+    const gen=()=>{mc=W<560?11:W<900?15:17;mr=Math.max(7,Math.round(mc*H/W));if(mr%2===0)mr++;cs=Math.floor(Math.min(W/mc,H/mr));ox=Math.floor((W-mc*cs)/2);oy=Math.floor((H-mr*cs)/2);
+      G=Array.from({length:mr},()=>Array(mc).fill(1));const stack=[[1,1]];G[1][1]=0;
+      while(stack.length){const [c,r]=stack[stack.length-1];const nb=shuf([[2,0],[-2,0],[0,2],[0,-2]]).filter(([dc,dr])=>c+dc>0&&r+dr>0&&c+dc<mc-1&&r+dr<mr-1&&G[r+dr][c+dc]===1);
+        if(!nb.length){stack.pop();continue}const [dc,dr]=nb[0];G[r+dr/2][c+dc/2]=0;G[r+dr][c+dc]=0;stack.push([c+dc,r+dr])}
+      for(let k=0;k<mc*mr*.06;k++){const c=1+Math.floor(Math.random()*(mc-2)),r=1+Math.floor(Math.random()*(mr-2));if(G[r][c]===1&&((open(c-1,r)&&open(c+1,r))||(open(c,r-1)&&open(c,r+1))))G[r][c]=0}};
+    const cellXY=(c,r)=>[ox+c*cs+cs/2,oy+r*cs+cs/2];
+    const mover=(c,r,sp)=>({c,r,fc:c,fr:r,tc:c,tr:r,p:1,sp,d:[0,0]});
+    const pos=m=>[ox+(m.fc+(m.tc-m.fc)*m.p)*cs+cs/2,oy+(m.fr+(m.tr-m.fr)*m.p)*cs+cs/2];
+    const bfs=(c0,r0)=>{const D=Array.from({length:mr},()=>Array(mc).fill(1e9));D[r0][c0]=0;const q=[[c0,r0]];while(q.length){const [c,r]=q.shift();for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]])if(open(c+dc,r+dr)&&D[r+dr][c+dc]>D[r][c]+1){D[r+dr][c+dc]=D[r][c]+1;q.push([c+dc,r+dr])}}return D};
+    M.spawn=()=>{gen();const cells=[];for(let r=1;r<mr-1;r++)for(let c=1;c<mc-1;c++)if(G[r][c]===0)cells.push([c,r]);
+      let sc=cells.reduce((b,x)=>Math.hypot(x[0]-mc/2,x[1]-mr/2)<Math.hypot(b[0]-mc/2,b[1]-mr/2)?x:b);pl=mover(sc[0],sc[1],6.2);home=sc;
+      const D=bfs(sc[0],sc[1]);const quads=[[0,0],[1,0],[0,1],[1,1]];st.ents=[];
+      st.opts.forEach((t,i)=>{const [qx,qy]=quads[i%4];const cand=cells.filter(([c,r])=>(c<mc/2?0:1)===qx&&(r<mr/2?0:1)===qy&&D[r][c]<1e9&&!st.ents.some(e=>e.c===c&&e.r===r));const best=(cand.length?cand:cells).reduce((b,x)=>D[x[1]][x[0]]>D[b[1]][b[0]]?x:b);
+        st.ents.push({c:best[0],r:best[1],t,ok:normAns(t)===normAns(st.q.ok),L:fitText(ctx,t,Math.min(150,cs*4),40,15),col:BCOLORS[i%BCOLORS.length]})});
+      const ng=st.qi<2?1:st.qi<6?2:3;ghosts=[];const far=cells.filter(([c,r])=>D[r][c]>Math.max(6,(mc+mr)/3)&&D[r][c]<1e9&&!st.ents.some(e=>e.c===c&&e.r===r));
+      for(let k=0;k<ng&&far.length;k++){const g=far.splice(Math.floor(Math.random()*far.length),1)[0];ghosts.push({...mover(g[0],g[1],2.6+st.qi*.08),home:g,col:['#ff5d8f','#ffa63d','#5bd1ff'][k%3]})}
+      inp.queue=[]};
+    const step=(m,want)=>{if(m.p<1)return;m.fc=m.tc;m.fr=m.tr;const tryD=d=>d&&open(m.fc+d[0],m.fr+d[1]);let d=want.find(tryD);if(d){m.d=d;m.tc=m.fc+d[0];m.tr=m.fr+d[1];m.p=0}};
+    M.update=dt=>{if(st.phase!=='ask'||!pl)return;
+      if(pl.p>=1){if(pl.p>=1&&(pl.tc!==pl.fc||pl.tr!==pl.fr)){pl.fc=pl.tc;pl.fr=pl.tr}const tok=st.ents.find(e=>e.c===pl.fc&&e.r===pl.fr);if(tok){const [x,y]=cellXY(tok.c,tok.r);sfx('pop');answer(tok.ok,x,y);return}
+        const q=inp.peek(),h=inp.heldDir();const wants=[q,h,pl.d&&h?pl.d:null].filter(Boolean);if(q&&open(pl.tc+q[0],pl.tr+q[1]))inp.next();step(pl,wants)}
+      if(pl.p<1)pl.p=Math.min(1,pl.p+dt*pl.sp);
+      const D=bfs(pl.tc,pl.tr);
+      ghosts.forEach(g=>{if(g.p>=1){g.fc=g.tc;g.fr=g.tr;const opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>open(g.fc+d[0],g.fr+d[1])&&!(d[0]===-g.d[0]&&d[1]===-g.d[1]&&Math.random()<.85));
+          const all=opts.length?opts:[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>open(g.fc+d[0],g.fr+d[1]));const chase=Math.random()<.7;all.sort((a,b)=>D[g.fr+a[1]][g.fc+a[0]]-D[g.fr+b[1]][g.fc+b[0]]);step(g,chase?all:shuf(all))}
+        g.p=Math.min(1,g.p+dt*g.sp);const [gx,gy]=pos(g),[px,py]=pos(pl);if(Math.hypot(gx-px,gy-py)<cs*.6&&st.inv<=0){hurt(px,py);Object.assign(g,mover(g.home[0],g.home[1],g.sp),{home:g.home,col:g.col})}});
+      if(st.qT>35)miss()};
+    M.draw=()=>{ctx.fillStyle='#10132e';ctx.fillRect(0,0,W,H);for(let r=0;r<mr;r++)for(let c=0;c<mc;c++)if(G[r]&&G[r][c]===1){ctx.fillStyle='#3d4fb0';rrect(ctx,ox+c*cs+1,oy+r*cs+1,cs-2,cs-2,cs*.22);ctx.fill();ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(ox+c*cs+3,oy+r*cs+3,cs-6,3)}
+      st.ents.forEach(e=>{const [x,y]=cellXY(e.c,e.r),show=st.phase==='fb'&&e.ok,pulse=1+Math.sin(st.qT*5)*.08;ctx.fillStyle=show?'#3fdc7a':e.col;ctx.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=(k%2?cs*.17:cs*.38)*pulse;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath();ctx.fill()});
+      ghosts.forEach(g=>{const [x,y]=pos(g),R=cs*.36;ctx.fillStyle=g.col;ctx.beginPath();ctx.arc(x,y-R*.15,R,Math.PI,0);ctx.lineTo(x+R,y+R*.8);for(let k=0;k<4;k++){ctx.lineTo(x+R-(k+.5)*R/2,y+R*(k%2?.8:.5))}ctx.lineTo(x-R,y+R*.8);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';[-1,1].forEach(a=>{ctx.beginPath();ctx.arc(x+a*R*.35,y-R*.2,R*.22,0,Math.PI*2);ctx.fill()});ctx.fillStyle='#1b2a6b';[-1,1].forEach(a=>{ctx.beginPath();ctx.arc(x+a*R*.35+g.d[0]*2,y-R*.2+g.d[1]*2,R*.1,0,Math.PI*2);ctx.fill()})});
+      if(pl){const [x,y]=pos(pl),R=cs*.38,ang=Math.atan2(pl.d[1],pl.d[0]||(pl.d[1]?0:1)),mouth=.25+Math.abs(Math.sin(st.qT*12))*.35;if(!(st.inv>0&&Math.floor(st.inv*10)%2)){ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,R,ang+mouth,ang+Math.PI*2-mouth);ctx.closePath();ctx.fill()}}
+      st.ents.forEach(e=>{const [x,y]=cellXY(e.c,e.r);labelBubble(e.L,x,y-cs*.42,st.phase==='fb'&&e.ok)})};
+  }else if(mode==='fly'){
+    const ship={x:80,y:H/2,vx:0,vy:0,ang:0};let mets=[],mt=0,target=null;
+    M.spawn=()=>{st.ents=[];mets=[];st.opts.forEach((t,i)=>{const L=fitText(ctx,t,120,48,15);const r=Math.max(34,Math.min(58,L.lines.reduce((m,l)=>Math.max(m,ctx.measureText(l).width),0)/2+16));let x,y,k=0;
+        do{x=W*.35+Math.random()*(W*.6-r);y=r+Math.random()*(H-2*r);k++}while(k<200&&(st.ents.some(o=>Math.hypot(o.x-x,o.y-y)<o.r+r+20)||Math.hypot(ship.x-x,ship.y-y)<r+120));
+        const a=Math.random()*Math.PI*2,v=30+Math.random()*30+st.qi*2;st.ents.push({x,y,r,t,L,ok:normAns(t)===normAns(st.q.ok),vx:Math.cos(a)*v,vy:Math.sin(a)*v,col:BCOLORS[i%BCOLORS.length]})})};
+    M.update=dt=>{let ax=0,ay=0;const h=inp.held;if(h.has('ArrowLeft'))ax--;if(h.has('ArrowRight'))ax++;if(h.has('ArrowUp'))ay--;if(h.has('ArrowDown'))ay++;
+      const SP=280;if(ax||ay){const n=Math.hypot(ax,ay);ship.vx=ax/n*SP;ship.vy=ay/n*SP}else if(target){const dx=target[0]-ship.x,dy=target[1]-ship.y,d=Math.hypot(dx,dy);if(d>6){ship.vx=dx/d*Math.min(SP,d*5);ship.vy=dy/d*Math.min(SP,d*5)}else{ship.vx*=.8;ship.vy*=.8}}else{ship.vx*=Math.pow(.02,dt);ship.vy*=Math.pow(.02,dt)}
+      ship.x=Math.max(18,Math.min(W-18,ship.x+ship.vx*dt));ship.y=Math.max(18,Math.min(H-18,ship.y+ship.vy*dt));if(Math.hypot(ship.vx,ship.vy)>20)ship.ang=Math.atan2(ship.vy,ship.vx);
+      if(st.phase!=='ask')return;
+      st.ents.forEach(o=>{o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.x<o.r||o.x>W-o.r)o.vx*=-1;if(o.y<o.r||o.y>H-o.r)o.vy*=-1;o.x=Math.max(o.r,Math.min(W-o.r,o.x));o.y=Math.max(o.r,Math.min(H-o.r,o.y));if(Math.hypot(o.x-ship.x,o.y-ship.y)<o.r+14){sfx('pop');answer(o.ok,o.x,o.y)}});
+      mt-=dt;if(mt<=0){mt=Math.max(.45,1.5-st.qi*.06)*(0.6+Math.random()*.8);const s=14+Math.random()*16;mets.push({x:W+s,y:Math.random()*H,s,vx:-(150+Math.random()*120+st.qi*6),vy:(Math.random()-.5)*60,rot:0,vr:(Math.random()-.5)*4,pts:Array.from({length:8},(_,k)=>.7+Math.random()*.4)})}
+      mets.forEach(m=>{m.x+=m.vx*dt;m.y+=m.vy*dt;m.rot+=m.vr*dt;if(!m.hit&&Math.hypot(m.x-ship.x,m.y-ship.y)<m.s+12&&st.inv<=0){m.hit=true;hurt(ship.x,ship.y)}});mets=mets.filter(m=>m.x>-40&&!m.hit);
+      if(st.qT>24)miss()};
+    M.draw=()=>{const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0b0f2e');g.addColorStop(1,'#2a1550');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+      st.stars.forEach(s=>{s.x=(s.x-s.s*.0006+1)%1;ctx.fillStyle=`rgba(255,255,255,${.3+s.s/4})`;ctx.fillRect(s.x*W,s.y*H,s.s,s.s)});
+      mets.forEach(m=>{ctx.save();ctx.translate(m.x,m.y);ctx.rotate(m.rot);ctx.fillStyle='#8a6a52';ctx.beginPath();m.pts.forEach((p,k)=>{const a=k/8*Math.PI*2;ctx.lineTo(Math.cos(a)*m.s*p,Math.sin(a)*m.s*p)});ctx.closePath();ctx.fill();ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.arc(m.s*.25,-m.s*.15,m.s*.22,0,Math.PI*2);ctx.fill();ctx.restore()});
+      st.ents.forEach(o=>{const show=st.phase==='fb'&&o.ok;const rg=ctx.createRadialGradient(o.x-o.r*.3,o.y-o.r*.3,o.r*.1,o.x,o.y,o.r);rg.addColorStop(0,'#ffffff');rg.addColorStop(1,show?'#3fdc7a':o.col);ctx.fillStyle=rg;ctx.globalAlpha=.95;ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;ctx.stroke();drawLabel(ctx,o.L,o.x,o.y,'#1d1b26')});
+      if(!(st.inv>0&&Math.floor(st.inv*10)%2)){ctx.save();ctx.translate(ship.x,ship.y);ctx.rotate(ship.ang);ctx.fillStyle='#ffb020';ctx.beginPath();ctx.moveTo(-14,-6);ctx.lineTo(-24-Math.random()*8,0);ctx.lineTo(-14,6);ctx.fill();ctx.fillStyle='#e8eefc';ctx.beginPath();ctx.moveTo(20,0);ctx.lineTo(-12,-13);ctx.lineTo(-6,0);ctx.lineTo(-12,13);ctx.closePath();ctx.fill();ctx.fillStyle='#4a8bff';ctx.beginPath();ctx.arc(4,0,4.5,0,Math.PI*2);ctx.fill();ctx.restore()}};
+    M.pointer=(x,y,type,pt)=>{if(type==='down'||(type==='move'&&(pt==='mouse'||target)))target=[x,y];if(type==='up'&&pt!=='mouse')target=null};
+
   }else if(mode==='mole'){
     let holes=[];let hammer=null;
     M.layout=()=>{const cols=3,rows=2;holes=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)holes.push({x:(c+.5)*W/cols,y:H*.36+r*H*.38,m:null})};M.layout();
@@ -2039,13 +2132,13 @@ function playAction(el,quiz,mode){
       ctx.fillStyle='#9ad7ff';rrect(ctx,cx-cw*.3,cy-ch*.22,cw*.6,ch*.2,4);ctx.fill();ctx.fillStyle='#ffe066';ctx.fillRect(cx-cw*.32,cy-ch/2+2,cw*.16,4);ctx.fillRect(cx+cw*.16,cy-ch/2+2,cw*.16,4)};
     const mv=d=>{if(st.phase==='end'||!st.opts.length)return;const nl=Math.max(0,Math.min(st.opts.length-1,car.lane+d));if(nl!==car.lane){car.lane=nl;sfx('lane')}};
     M.pointer=(x,y,type)=>{if(type!=='down')return;const cur=laneX(car.lane);mv(x<cur?-1:1)};
-    M.key=(k,down)=>{if(!down)return;if(k==='ArrowLeft')mv(-1);if(k==='ArrowRight')mv(1)};
+    M.press=k=>{if(k==='ArrowLeft')mv(-1);if(k==='ArrowRight')mv(1)};
   }
   /* ---------- 主迴圈 ---------- */
   let last=0,raf=0;
   const loop=ts=>{if(!document.body.contains(cv)||A.over&&st.phase!=='end'){cancelAnimationFrame(raf);ro.disconnect();return}
     const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
-    if(st.phase==='ask'||st.phase==='fb'){st.qT+=dt;M.update(dt);if(st.phase==='fb'){st.fbT-=dt;if(st.fbT<=0){st.qi++;ask()}}}
+    if(st.phase==='ask'||st.phase==='fb'){st.qT+=dt;if(st.inv>0)st.inv-=dt;M.update(dt);if(st.phase==='fb'){st.fbT-=dt;if(st.fbT<=0){st.qi++;ask()}}}
     st.parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=400*dt;p.life-=dt});st.parts=st.parts.filter(p=>p.life>0);st.floats.forEach(f=>{f.y-=50*dt;f.life-=dt});st.floats=st.floats.filter(f=>f.life>0);
     ctx.save();if(st.shake>0){st.shake-=dt;ctx.translate((Math.random()-.5)*14*st.shake/.35,(Math.random()-.5)*10*st.shake/.35)}
     M.draw();st.parts.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/.7);ctx.fillStyle=p.c;ctx.fillRect(p.x-3,p.y-3,6,6)});ctx.globalAlpha=1;
@@ -2054,8 +2147,14 @@ function playAction(el,quiz,mode){
   const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
   cv.addEventListener('pointerdown',e=>{if(st.phase==='end'||st.phase==='wait')return;e.preventDefault();const [x,y]=pos(e);M.pointer&&M.pointer(x,y,'down',e.pointerType)});
   cv.addEventListener('pointermove',e=>{if(st.phase==='end'||st.phase==='wait')return;const [x,y]=pos(e);M.pointer&&M.pointer(x,y,'move',e.pointerType)});
-  const kd=e=>{if(!document.body.contains(cv)){document.removeEventListener('keydown',kd);document.removeEventListener('keyup',ku);return}if(st.phase==='ask'||st.phase==='fb'){if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key)&&!e.target.closest('input,textarea')){e.preventDefault();M.key&&M.key(e.key,true)}}};
-  const ku=e=>{M.key&&M.key(e.key,false)};document.addEventListener('keydown',kd);document.addEventListener('keyup',ku);
+  const KM={w:'ArrowUp',W:'ArrowUp',s:'ArrowDown',S:'ArrowDown',a:'ArrowLeft',A:'ArrowLeft',d:'ArrowRight',D:'ArrowRight'};
+  const kd=e=>{if(!document.body.contains(cv)){document.removeEventListener('keydown',kd);document.removeEventListener('keyup',ku);return}if(e.target.closest&&e.target.closest('input,textarea'))return;if(st.phase!=='ask'&&st.phase!=='fb')return;const k=KM[e.key]||e.key;
+    if(DV[k]){e.preventDefault();inp.down(k)}else if(k===' '){e.preventDefault();M.fire&&M.fire()}};
+  const ku=e=>{const k=KM[e.key]||e.key;if(DV[k])inp.up(k)};
+  cv.addEventListener('pointerup',e=>{const [x,y]=pos(e);M.pointer&&M.pointer(x,y,'up',e.pointerType);if(sw&&MODES[mode].pad){const dx=x-sw[0],dy=y-sw[1];if(Math.hypot(dx,dy)>24){const k=Math.abs(dx)>Math.abs(dy)?(dx>0?'ArrowRight':'ArrowLeft'):(dy>0?'ArrowDown':'ArrowUp');inp.down(k);inp.up(k)}}sw=null});
+  let sw=null;cv.addEventListener('pointerdown',e=>{const [x,y]=pos(e);sw=[x,y]});
+  if(MODES[mode].pad){const pad=document.createElement('div');pad.className='gadpad';pad.innerHTML=['ArrowUp','ArrowLeft','ArrowRight','ArrowDown'].map(k=>`<button type="button" data-k="${k}" aria-label="${{ArrowUp:'上',ArrowDown:'下',ArrowLeft:'左',ArrowRight:'右'}[k]}">${{ArrowUp:'▲',ArrowDown:'▼',ArrowLeft:'◀',ArrowRight:'▶'}[k]}</button>`).join('');
+    wrap.appendChild(pad);pad.querySelectorAll('button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.setPointerCapture(e.pointerId);inp.down(k)});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>inp.up(k)))})}document.addEventListener('keydown',kd);document.addEventListener('keyup',ku);
   el.querySelector('.gamute').onclick=e=>{const m=!muted();try{localStorage.setItem('arcade-mute',m?'1':'0')}catch(x){}e.currentTarget.textContent=m?'🔇':'🔊'};
   $('#ga-go').onclick=()=>{el.querySelector('.gaov').hidden=true;sfx('lane');A.t0=Date.now();ask();last=performance.now();raf=requestAnimationFrame(loop);cv.focus?.()};
   qt.textContent='準備好就按「點我開始」';hud();M.draw();
