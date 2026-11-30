@@ -625,6 +625,7 @@ begin
   if src ? 'reveal' then d := d || jsonb_build_object('reveal', public._bool(src->'reveal', true)); end if;
   if src ? 'color' then d := d || jsonb_build_object('color', case when src->>'color' ~ '^[a-z]{2,12}$' then src->>'color' else 'tomato' end); end if;
   if src ? 'topic' then d := d || jsonb_build_object('topic', left(coalesce(src->>'topic', ''), 200)); end if;
+  if src ? 'mode' then d := d || jsonb_build_object('mode', case when src->>'mode' in ('classic','shoot','mole','balloon','race') then src->>'mode' else 'classic' end); end if;
   if btrim(coalesce(d->>'title', '')) = '' then d := d || '{"title":"未命名的遊戲"}'; end if;
   if not d ? 'type' then d := d || '{"type":"mc"}'; end if;
   return d;
