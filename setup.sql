@@ -625,6 +625,8 @@ begin
   if src ? 'reveal' then d := d || jsonb_build_object('reveal', public._bool(src->'reveal', true)); end if;
   if src ? 'color' then d := d || jsonb_build_object('color', case when src->>'color' ~ '^[a-z]{2,12}$' then src->>'color' else 'tomato' end); end if;
   if src ? 'topic' then d := d || jsonb_build_object('topic', left(coalesce(src->>'topic', ''), 200)); end if;
+  if src ? 'hideBoard' then d := d || jsonb_build_object('hideBoard', public._bool(src->'hideBoard', false)); end if;
+  if src ? 'speed' then d := d || jsonb_build_object('speed', case when src->>'speed' in ('slow','normal','fast') then src->>'speed' else 'normal' end); end if;
   if src ? 'mode' then d := d || jsonb_build_object('mode', case when src->>'mode' in ('classic','shoot','mole','balloon','race','maze','snake','fly') then src->>'mode' else 'classic' end); end if;
   if btrim(coalesce(d->>'title', '')) = '' then d := d || '{"title":"未命名的遊戲"}'; end if;
   if not d ? 'type' then d := d || '{"type":"mc"}'; end if;
@@ -701,7 +703,13 @@ begin
 end $$;
 
 create or replace function public.game_scores(p_id uuid) returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare g public.games; me public.profiles;
 begin
+  select * into g from public.games where id = p_id;
+  if g.id is not null and public._bool(g.data->'hideBoard', false) then
+    me := public._staff();
+    if me.id is null or not (me.role = 'admin' or g.owner = me.id) then return '[]'::jsonb; end if;
+  end if;
   return coalesce((select jsonb_agg(jsonb_build_object('name', name, 'score', score, 'max', max, 'ms', ms, 'attempts', attempts, 'at', public._ms(at)) order by score desc, ms asc, at asc)
     from (select distinct on (coalesce(author_key, id::text), name) name, score, max, ms, created_at at,
             count(*) over (partition by coalesce(author_key, id::text), name) attempts
