@@ -128,7 +128,7 @@ begin
   if src ? 'desc' then b := b || jsonb_build_object('desc', left(btrim(coalesce(src->>'desc', '')), 400)); end if;
   if src ? 'prompt' then b := b || jsonb_build_object('prompt', left(btrim(coalesce(src->>'prompt', '')), 120)); end if;
   if src ? 'layout' then b := b || jsonb_build_object('layout', case when src->>'layout' in ('wall','grid','stream','columns','canvas','timeline','map') then src->>'layout' else 'wall' end); end if;
-  if src ? 'bg' then b := b || jsonb_build_object('bg', case when src->>'bg' in ('cork','sky','sunset','plum','mint','paper','slate','blush','chalk','lemon') then src->>'bg' else 'cork' end); end if;
+  if src ? 'bg' then b := b || jsonb_build_object('bg', case when src->>'bg' in ('cork','sky','sunset','plum','mint','paper','slate','blush','chalk','lemon','ocean','mountain','starry','aurora','bokeh','meadow','dawn','confetti','water','lowpoly','blueprint','terrazzo','manzhou') then src->>'bg' else 'cork' end); end if;
   if src ? 'bgImg' then b := b || jsonb_build_object('bgImg', case when src->>'bgImg' ~ '^[a-f0-9]{24}\.(jpg|png|webp)$' then src->>'bgImg' end); end if;
   if src ? 'font' then b := b || jsonb_build_object('font', case when src->>'font' in ('sans','serif','kai') then src->>'font' else 'sans' end); end if;
   if src ? 'size' then b := b || jsonb_build_object('size', case when src->>'size' in ('s','m','l') then src->>'size' else 'm' end); end if;
