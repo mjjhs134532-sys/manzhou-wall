@@ -172,7 +172,7 @@ begin
   if src ? 'color' then p := p || jsonb_build_object('color', case when src->>'color' in ('white','butter','peach','pink','sky','mint','lilac','ink') then src->>'color' else 'white' end); end if;
   if src ? 'att' then
     a := src->'att';
-    if jsonb_typeof(a) = 'object' and a->>'k' in ('image','video','audio','file') and a->>'path' ~ '^[a-f0-9]{24}\.(jpg|png|gif|webp|mp4|webm|mov|pdf|weba|m4a|mp3|ogg|wav)$' then
+    if jsonb_typeof(a) = 'object' and a->>'k' in ('image','video','audio','file') and a->>'path' ~ '^[a-f0-9]{24}\.(jpg|png|gif|webp|mp4|webm|mov|pdf|weba|m4a|mp3|ogg|wav|docx|doc|xlsx|xlsm|xls|pptx|ppt)$' then
       p := p || jsonb_build_object('att', jsonb_build_object('k', a->>'k', 'path', a->>'path', 'name', left(coalesce(a->>'name', ''), 120)));
     else p := p || '{"att":null}'; end if;
   end if;
@@ -734,12 +734,12 @@ grant execute on function public.get_me(), public.update_my_name(text), public.l
 
 /* ---------- 照片空間 ---------- */
 insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)
-values ('uploads', 'uploads', true, 20971520, array['image/jpeg','image/png','image/gif','image/webp','video/mp4','video/webm','video/quicktime','application/pdf','audio/webm','audio/mp4','audio/x-m4a','audio/mpeg','audio/ogg','audio/wav'])
+values ('uploads', 'uploads', true, 52428800, array['image/jpeg','image/png','image/gif','image/webp','video/mp4','video/webm','video/quicktime','application/pdf','audio/webm','audio/mp4','audio/x-m4a','audio/mpeg','audio/ogg','audio/wav','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/msword','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.ms-excel.sheet.macroenabled.12','application/vnd.ms-excel.sheet.macroEnabled.12','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/vnd.ms-powerpoint'])
 on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "wall uploads insert" on storage.objects;
 create policy "wall uploads insert" on storage.objects for insert to anon, authenticated
-  with check (bucket_id = 'uploads' and name ~ '^[a-f0-9]{24}\.(jpg|png|gif|webp|mp4|webm|mov|pdf|weba|m4a|mp3|ogg|wav)$');
+  with check (bucket_id = 'uploads' and name ~ '^[a-f0-9]{24}\.(jpg|png|gif|webp|mp4|webm|mov|pdf|weba|m4a|mp3|ogg|wav|docx|doc|xlsx|xlsm|xls|pptx|ppt)$');
 drop policy if exists "wall uploads admin select" on storage.objects;
 create policy "wall uploads admin select" on storage.objects for select to authenticated
   using (bucket_id = 'uploads' and public.is_admin());

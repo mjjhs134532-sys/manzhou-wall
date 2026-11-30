@@ -297,6 +297,7 @@ a{color:inherit}
 .col.lifting{opacity:.45}
 .col.secl{box-shadow:inset 4px 0 0 #fff}
 .col.secr{box-shadow:inset -4px 0 0 #fff}
+.embed.tall{aspect-ratio:auto;height:480px;background:#fff}
 
 /* ---------- 遊戲場 ---------- */
 .embed .bar{display:none}
@@ -515,7 +516,7 @@ textarea.gtxt{min-height:300px;font-size:15px;font-family:ui-monospace,"SF Mono"
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const UPRE=/^[a-f0-9]{24}\.(jpg|png|gif|webp|mp4|webm|mov|pdf|weba|m4a|mp3|ogg|wav)$/;
+const UPRE=/^[a-f0-9]{24}\.(jpg|png|gif|webp|mp4|webm|mov|pdf|weba|m4a|mp3|ogg|wav|docx|doc|xlsx|xlsm|xls|pptx|ppt)$/;
 const okUp=u=>typeof u==='string'&&UPRE.test(u);
 const ICON={
  heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.2 0 3.6 1.2 5.2 3 1.6-1.8 3-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>',
@@ -621,14 +622,16 @@ async function api(method,url,body){
   if(m==='POST /api/admin/cleanup'){const names=await rpc('admin_unused_files');for(let i=0;i<names.length;i+=100){const {error}=await SB.storage.from('uploads').remove(names.slice(i,i+100));if(error)throw new Error(errMsg(error.message))}return{removed:names.length}}
   throw new Error('不支援的操作');
 }
-const EXT={'audio/webm':'weba','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/mpeg':'mp3','audio/ogg':'ogg','audio/wav':'wav','image/jpeg':'jpg','image/png':'png','image/gif':'gif','image/webp':'webp','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov','application/pdf':'pdf'};
+const EXT={'audio/webm':'weba','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/mpeg':'mp3','audio/ogg':'ogg','audio/wav':'wav','image/jpeg':'jpg','image/png':'png','image/gif':'gif','image/webp':'webp','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov','application/pdf':'pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document':'docx','application/msword':'doc','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'xlsx','application/vnd.ms-excel.sheet.macroenabled.12':'xlsm','application/vnd.ms-excel':'xls','application/vnd.openxmlformats-officedocument.presentationml.presentation':'pptx','application/vnd.ms-powerpoint':'ppt'};
+const OFFICE_EXT={docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',doc:'application/msword',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',xlsm:'application/vnd.ms-excel.sheet.macroenabled.12',xls:'application/vnd.ms-excel',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',ppt:'application/vnd.ms-powerpoint'};
+const fileType=f=>{const t=String(f.type||'').split(';')[0].toLowerCase();if(EXT[t])return t;const e=String(f.name||'').split('.').pop().toLowerCase();return OFFICE_EXT[e]||(e==='pdf'?'application/pdf':t)};
 async function upload(file,name){
-  const ext=EXT[file.type];if(!ext)throw new Error('只支援照片、MP4/WebM/MOV 影片和 PDF');
-  if(file.size>20*1024*1024)throw new Error('檔案超過 20 MB');
+  const ft=fileType(file);const ext=EXT[ft];if(!ext)throw new Error('只支援照片、MP4/WebM/MOV 影片、錄音、PDF 和 Office 檔案');
+  if(file.size>50*1024*1024)throw new Error('檔案超過 50 MB');
   const a=new Uint8Array(12);crypto.getRandomValues(a);const path=[...a].map(x=>x.toString(16).padStart(2,'0')).join('')+'.'+ext;
-  const {error}=await SB.storage.from('uploads').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'31536000'});
-  if(error)throw new Error(/exceed|too large|size/i.test(error.message)?'檔案超過 20 MB':'上傳失敗：'+errMsg(error.message));
-  return{path,kind:file.type.startsWith('image/')?'image':file.type.startsWith('video/')?'video':file.type.startsWith('audio/')?'audio':'file',name:String(name||file.name||'').slice(0,120)};
+  const {error}=await SB.storage.from('uploads').upload(path,file,{contentType:ft,upsert:false,cacheControl:'31536000'});
+  if(error)throw new Error(/exceed|too large|size/i.test(error.message)?'檔案超過 50 MB':'上傳失敗：'+errMsg(error.message));
+  return{path,kind:ft.startsWith('image/')?'image':ft.startsWith('video/')?'video':ft.startsWith('audio/')?'audio':'file',name:String(name||file.name||'').slice(0,120)};
 }
 /* 即時更新：有人改動時用 Supabase 廣播通知大家重新整理；收不到通知時每 15 秒自動更新 */
 let chan=null,rtOk=false,lastLoad=0;
@@ -769,6 +772,8 @@ function md(t){const lines=esc(t).split('\n');let out='',ul=false;
 function embedOf(u){if(!u)return'';let m;
   if(m=u.match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/))return`<div class="embed"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" title="YouTube 影片" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
   if(m=u.match(/^https:\/\/(?:www\.)?vimeo\.com\/(\d{5,12})/))return`<div class="embed"><iframe src="https://player.vimeo.com/video/${m[1]}" title="Vimeo 影片" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
+  if(m=u.match(/^https:\/\/(customer-[a-z0-9]+\.cloudflarestream\.com)\/([a-f0-9]{32})/))return`<div class="embed"><iframe src="https://${m[1]}/${m[2]}/iframe" title="影片" loading="lazy" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+  if(m=u.match(/^https:\/\/padlet\.com\/embed\/([a-z0-9]{6,40})$/))return`<div class="embed tall"><iframe src="https://padlet.com/embed/${m[1]}" title="Padlet" loading="lazy" allow="camera;microphone;geolocation;display-capture;clipboard-write"></iframe></div>`;
   if(/^https:\/\/[^\s"'<>]+\.(?:jpe?g|png|gif|webp)(?:\?[^\s"'<>]*)?$/i.test(u))return`<img class="linkimg" src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
   return''}
 function bodyHTML(p,b){
@@ -777,7 +782,7 @@ function bodyHTML(p,b){
     (b?.react==='grade'&&typeof p.grade==='number')?`<span class="tag gr">得分 ${esc(p.grade)} / ${esc(b.gradeMax||100)}</span>`:''].filter(Boolean).join('');
   return`${m?.k==='image'?`<img src="${esc(m.src)}" alt="" loading="lazy" draggable="false">`:m?.k==='video'?`<video src="${esc(m.src)}" controls preload="metadata" playsinline></video>`:''}
   <div class="ct">${tags?`<div class="tags">${tags}</div>`:''}${p.title?`<h3>${esc(p.title)}</h3>`:''}${m?.k==='audio'?`<audio src="${esc(m.src)}" controls preload="metadata"></audio>`:''}${p.body?`<div class="mdx">${md(p.body)}</div>`:''}${embedOf(link)}
-  ${m?.k==='file'?`<a class="lnk" href="${esc(m.src)}" target="_blank" rel="noopener">${ICON.file}<span>${esc(m.name)}</span></a>`:''}
+  ${m?.k==='file'?`<a class="lnk" href="${esc(m.src)}" target="_blank" rel="noopener" download>${ICON.file}<span>${esc(m.name)}</span></a>${/\.(docx?|xlsx?|xlsm|pptx?)$/i.test(m.src)?`<a class="lnk" href="https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(m.src)}" target="_blank" rel="noopener">${ICON.link}<span>線上檢視</span></a>`:''}`:''}
   ${link?`<a class="lnk" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${ICON.link}<span>${esc(hostOf(link))}</span></a>`:''}${pollHTML(p)}</div>`;
 }
 function cardHTML(p,full){
@@ -1004,13 +1009,13 @@ function postForm(p,preset={}){
   <label for="p-b">內容${b.reqBody?'（必填）':''}</label><div class="fmt"><button type="button" data-fmt="b" title="粗體"><b>B</b></button><button type="button" data-fmt="i" title="斜體"><i>I</i></button><button type="button" data-fmt="s" title="刪除線"><s>S</s></button><button type="button" data-fmt="li" title="清單">• 清單</button><button type="button" data-fmt="h" title="小標題">標題</button></div><textarea id="p-b" maxlength="4000" placeholder="${esc(b.prompt||'寫點什麼…')}">${esc(p?.body||'')}</textarea>
   <label for="p-l">連結</label><input type="url" id="p-l" placeholder="https://" value="${esc(p?.link||'')}">
   <div class="lab">附件${b.reqAtt?'（必填）':''}</div><div class="att">
-    <label class="btn sm drop" id="p-drop">${ICON.img}上傳檔案<input type="file" id="p-f" accept="image/*,video/mp4,video/webm,video/quicktime,audio/*,application/pdf" hidden></label>
+    <label class="btn sm drop" id="p-drop">${ICON.img}上傳檔案<input type="file" id="p-f" accept="image/*,video/mp4,video/webm,video/quicktime,audio/*,application/pdf,.doc,.docx,.xls,.xlsx,.xlsm,.ppt,.pptx" hidden></label>
     <label class="btn sm">${ICON.cam}拍照<input type="file" id="p-cam" accept="image/*" capture="environment" hidden></label>
     ${navigator.mediaDevices?.getUserMedia?`<button type="button" class="btn sm" data-rec="photo">${ICON.cam}相機</button><button type="button" class="btn sm" data-rec="audio">${ICON.mic}錄音</button><button type="button" class="btn sm" data-rec="video">${ICON.vid}錄影</button>`:''}
     ${navigator.mediaDevices?.getDisplayMedia?`<button type="button" class="btn sm" data-rec="screen">${ICON.scr}錄螢幕</button>`:''}
     <button type="button" class="btn sm" id="p-draw">${ICON.brush}手繪</button>
     <button type="button" class="btn sm" id="p-poll">${ICON.chart}投票</button></div>
-  <p class="hint">支援照片、影片、錄音、PDF，也可以直接拖曳或貼上照片。檔案上限 20 MB，錄影最長 3 分鐘、錄音最長 10 分鐘。貼 YouTube 連結會直接顯示影片。</p><div id="p-pv"></div>
+  <p class="hint">支援照片、影片、錄音、PDF、Word、Excel、PowerPoint，也可以直接拖曳或貼上照片。檔案上限 50 MB，錄影最長 3 分鐘、錄音最長 10 分鐘。貼 YouTube 連結會直接顯示影片。</p><div id="p-pv"></div>
   <div id="p-pollbox"${pollTxt?'':' hidden'}><label for="p-pq">投票問題（選填）</label><input type="text" id="p-pq" maxlength="120" value="${esc(p?.poll?.q||'')}">
     <label for="p-po">選項（每行一個，2 到 8 個）</label><textarea id="p-po" maxlength="800" style="min-height:90px">${esc(pollTxt)}</textarea></div>
   <div class="lab">顏色</div><div class="sw" id="p-c">${COLORS.map(([k,v])=>`<button type="button" data-v="${k}" style="background:${v}" aria-label="${k}"></button>`).join('')}</div>
@@ -1072,9 +1077,9 @@ function shrink(file,max){return new Promise((res,rej)=>{const u=URL.createObjec
     const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c)};
   im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('這種照片格式無法讀取，請改用 JPG 或 PNG'))};im.src=u})}
 async function takeFile(file){
-  const t=(file.type||'').split(';')[0];const isImg=/^image\//.test(t)&&!/svg/.test(t),isVid=/^video\/(mp4|webm|quicktime)$/.test(t),isPdf=t==='application/pdf',isAud=!!EXT[t]&&t.startsWith('audio/');
-  if(!isImg&&!isVid&&!isPdf&&!isAud){toast('只支援照片、影片（MP4/WebM/MOV）、錄音（MP3/M4A/WebM/WAV/OGG）和 PDF');return}
-  if(!isImg&&file.size>20*1024*1024){toast('檔案超過 20 MB');return}
+  const t=fileType(file);const isDoc=!!OFFICE_EXT[EXT[t]];const isImg=/^image\//.test(t)&&!/svg/.test(t),isVid=/^video\/(mp4|webm|quicktime)$/.test(t),isPdf=t==='application/pdf',isAud=!!EXT[t]&&t.startsWith('audio/');
+  if(!isImg&&!isVid&&!isPdf&&!isAud&&!isDoc){toast('只支援照片、影片（MP4/WebM/MOV）、錄音（MP3/M4A/WebM/WAV/OGG）、PDF 和 Office 檔案（Word、Excel、PowerPoint）');return}
+  if(!isImg&&file.size>50*1024*1024){toast('檔案超過 50 MB');return}
   patt='busy';showPv();
   try{
     if(isImg){const c=await shrink(file,1280);const png=t==='image/png'||t==='image/gif';const blob=await new Promise(r=>c.toBlob(r,png?'image/png':'image/jpeg',.85));const a=await upload(blob,png?'photo.png':'photo.jpg');patt={k:'image',path:a.path}}
